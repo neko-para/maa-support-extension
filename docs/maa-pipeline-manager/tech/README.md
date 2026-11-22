@@ -38,7 +38,7 @@ src/
 │   │   ├── template.ts       # 模板图片引用解析
 │   │   ├── swipe.ts          # swipe 引用解析
 │   │   ├── subName.ts        # sub 识别名解析
-│   │   ├── focus.ts          # locale 引用解析
+│   │   ├── focus.ts          # locale 引用解析（字符串简写与对象 content 两种写法）
 │   │   ├── freeze.ts         # freeze 引用解析
 │   │   ├── color.ts          # 颜色定义解析
 │   │   ├── colorFilter.ts    # color_filter 引用解析

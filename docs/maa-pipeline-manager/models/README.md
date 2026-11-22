@@ -27,7 +27,7 @@
 - **任务引用**: 提取 `next`、`sub`、`template`、`roi`、`target`、`color_filter` 等引用
 - **锚点**: 解析 `[Anchor]`、`[JumpBack]` 等属性注解
 - **图片引用**: 提取模板图片路径引用
-- **Locale 引用**: 提取 `focus` 中的语言引用
+- **Locale 引用**: 提取 `focus` 中的语言引用——简写（纯字符串）与完整写法（对象的 `content`）都参与，`display` / `trace` 不算模板内容
 - **颜色定义**: 解析 RGB/HSV 颜色范围
 - **`recognition`/`action` 对象格式**: MaaFramework V2 语法
 - **`baseTask` 继承 和 `@` 表达式**: MaaAssistantArknights 语法

@@ -75,6 +75,7 @@ export class InterfaceService extends BaseService {
     final.task = final.task ?? []
     final.option = final.option ?? {}
     final.preset = final.preset ?? []
+    final.group = final.group ?? []
     for (const imp of this.interfaceBundle.imports) {
       if (imp.object) {
         if (imp.object.task) {
@@ -85,6 +86,14 @@ export class InterfaceService extends BaseService {
         }
         if (imp.object.preset) {
           final.preset.push(...imp.object.preset)
+        }
+        if (imp.object.group) {
+          // 与 PI 合并规则一致：按 name 去重，保留先出现的项
+          for (const item of imp.object.group) {
+            if (!final.group.find(group => group.name === item.name)) {
+              final.group.push(item)
+            }
+          }
         }
       }
     }

@@ -41,7 +41,7 @@
 - Task 定义和选项配置
 - Option 定义（select/checkbox/switch/input）
 - Preset 预设配置
-- Group 分组
+- Group 分组（logic 类型包含 `group` / `task.group`，供 UI 按分组展示任务）
 - Import 依赖
 - 多语言 locale 路径映射
 

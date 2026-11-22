@@ -73,11 +73,7 @@ export type LinuxController = ControllerBase & {
 }
 
 export type Controller =
-  | AdbController
-  | Win32Controller
-  | PlayCoverController
-  | GamepadController
-  | LinuxController
+  AdbController | Win32Controller | PlayCoverController | GamepadController | LinuxController
 
 export type Resource = EntryBase & {
   name: string
@@ -91,6 +87,7 @@ export type Task = EntryBase & {
   default_check?: boolean
   resource?: string[]
   controller?: string[]
+  group?: string[]
   entry: string
   pipeline_override?: unknown
   option?: string[]
@@ -173,6 +170,17 @@ export type Preset = EntryBase & {
   task?: PresetTask[]
 }
 
+export type Group = EntryBase & {
+  name: string
+  default_expand?: boolean
+}
+
+export type Setting = EntryBase & {
+  name: string
+  option?: string[]
+  default_expand?: boolean
+}
+
 export type Interface = EntryBase & {
   // interface_version: 2
   languages?: Record<string, string>
@@ -191,6 +199,8 @@ export type Interface = EntryBase & {
 
   controller?: Controller[]
   resource?: Resource[]
+  group?: Group[]
+  setting?: Setting[]
   task?: Task[]
   option?: Record<string, Option>
   global_option?: string[]

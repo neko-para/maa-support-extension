@@ -140,6 +140,12 @@ DisposableHelper
 - 每个 interface 项目的 `config/mse-<id>.json` 是任务配置的私有真源（一配置一文件，字段为 `version/name/order/task`），只在非 MAA 模式读写；`config/maa_pi_config.json.task` 不是真源，加载时会用 `mse-*.json` 的激活配置重新镜像。该文件不属于 MaaFW/MaaPiCli 的 schema，MaaPiCli 即便重写 `maa_pi_config.json` 也只影响镜像
 - 工作区根目录的 `maatools.config.mts` 是 maa-tools 配置入口；插件同时监视该文件的变更
 
+## interface 数据合并与 label 语义
+
+`InterfaceService.interfaceJson` 在主 interface 之上合并 import 片段：`task` 追加、`option` 对象合并（同名以后导入文件为准）、`preset` 追加、`group` 追加并按 `name` 去重（保留先出现的项），与 PI 协议的合并规则一致。webview 只拿这份合并结果，不需要自己处理 import。
+
+label 展示遵循 PI 协议：`label` 是显示名，**未设置时回退 `name`**；`$` 开头的 label 由 host 的 `translate` 解析，语言包未加载或键缺失时返回空串，让前端落到 name 回退（避免把 `$key` 直接显示给用户）。
+
 ## 任务配置数据流
 
 任务配置以 `config/mse-*.json` 的文件集合为磁盘真源：

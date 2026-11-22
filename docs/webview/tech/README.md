@@ -55,6 +55,7 @@ src/
 │   │   ├── pick.ts         # 取色与推荐范围
 │   │   ├── reco.ts         # 节点识别测试结果
 │   │   ├── drawResult.ts   # 画布识别框的候选/勾选/「显示结果」开关（脱离 RecoDetail 组件生命周期）
+│   │   ├── loupe.ts        # 跟随光标的方形放大镜（可见性、L 快捷键开关，绘制在 canvas.ts；颜色复用「鼠标指示线色」）
 │   │   ├── settings.ts     # 可视化设置
 │   │   ├── visible.ts      # 面板布局偏好（右栏面板 / 展开区块 / 识别目标 / 节点 ROI 来源，写回 CropSettings）
 │   │   └── quickMatch.ts   # 一次性识别（OCR/模板/ColorMatch）

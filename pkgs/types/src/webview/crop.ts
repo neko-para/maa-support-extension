@@ -14,6 +14,14 @@ export type CropSettings = {
   helperAxesOverflow?: boolean
   helperAxesRadius?: number
   helperAxesThreshold?: number
+  /** 是否显示跟随光标的放大镜 */
+  loupeEnabled?: boolean
+  /** 放大镜直径（CSS px） */
+  loupeSize?: number
+  /** 放大镜放大倍数 */
+  loupeZoom?: number
+  /** 放大镜内是否绘制像素网格 */
+  loupeGrid?: boolean
   pickColorThreshold?: number
   templateMatchThreshold?: number
   recoStroke?: string

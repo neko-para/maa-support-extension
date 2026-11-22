@@ -105,7 +105,7 @@ onMounted(() => window.addEventListener('paste', onPaste))
 onUnmounted(() => window.removeEventListener('paste', onPaste))
 
 /** 状态栏：精确调 ROI 时需要的量化信息常驻可见 */
-const pointerInside = ref(false)
+const pointerInside = computed(() => controlSt.pointerInside.value)
 const cursorText = computed(() => {
   if (!pointerInside.value) {
     return null
@@ -322,8 +322,8 @@ function resetFloatHeight() {
                 @pointermove.prevent="controlSt.onPointerMove"
                 @pointerup.prevent="controlSt.onPointerUp"
                 @contextmenu.prevent="controlSt.onContextMenu"
-                @pointerenter="pointerInside = true"
-                @pointerleave="pointerInside = false"
+                @pointerenter="controlSt.pointerInside.value = true"
+                @pointerleave="controlSt.pointerInside.value = false"
               ></canvas>
 
               <div v-if="!hasImage" class="crop-empty">

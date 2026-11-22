@@ -23,6 +23,8 @@ export const cursor = ref<string>('default')
 /** 按住空格时左键拖拽=平移（松开恢复） */
 export const spacePan = ref(false)
 export const current = ref<Pos>(new Pos())
+/** 指针是否在画布内；放大镜与状态栏坐标提示共用 */
+export const pointerInside = ref(false)
 export const currentInView = computed(() => {
   return viewport.value.fromView(current.value).round()
 })
@@ -150,6 +152,12 @@ export function onKeyDown(event: KeyboardEvent) {
         greenMaskSt.start()
       }
       return
+    case 'l':
+    case 'L':
+      if (imageSt.element.value) {
+        settingsSt.loupeEnabled.val = !settingsSt.loupeEnabled.eff
+      }
+      return
     case 'e':
     case 'E':
       if (mode.value === 'mask') {
@@ -214,6 +222,13 @@ export function onWheel(event: WheelEvent) {
 export function onPointerDown(event: PointerEvent) {
   const mp = Pos.fromEvent(event)
   current.value = mp
+
+  // 焦点还在侧栏输入框/下拉里时裸键会被有意忽略；点画布即视为回到画布操作，
+  // 主动释放焦点，避免「点了画布但快捷键仍然没反应」
+  const active = document.activeElement
+  if (active instanceof HTMLElement && active !== document.body && isEditableTarget(active)) {
+    active.blur()
+  }
 
   if (greenMaskSt.drawing.value && event.button === 0) {
     const pos = viewport.value.fromView(mp)

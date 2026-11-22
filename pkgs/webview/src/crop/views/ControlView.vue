@@ -14,6 +14,7 @@ import CopyChip from '../components/CopyChip.vue'
 import * as canvasSt from '../states/canvas'
 import * as controlSt from '../states/control'
 import * as imageSt from '../states/image'
+import * as settingsSt from '../states/settings'
 import { revealExport } from '../states/visible'
 
 const hasImage = computed(() => !!imageSt.data.value)
@@ -36,7 +37,15 @@ const moreOptions = computed<DropdownOption[]>(() => [
     disabled: !hasImage.value || imageSt.resizing.value
   },
   { key: 'fit-viewport', label: t('maa.crop.more.fit-viewport') },
-  { key: 'actual-size', label: t('maa.crop.more.actual-size') }
+  { key: 'actual-size', label: t('maa.crop.more.actual-size') },
+  { type: 'divider', key: 'd3' },
+  {
+    key: 'toggle-loupe',
+    label: settingsSt.loupeEnabled.eff
+      ? t('maa.crop.more.loupe-hide')
+      : t('maa.crop.more.loupe-show'),
+    disabled: !hasImage.value
+  }
 ])
 
 function onMore(key: string) {
@@ -56,6 +65,9 @@ function onMore(key: string) {
     case 'actual-size':
       canvasSt.actualSizeViewport()
       break
+    case 'toggle-loupe':
+      settingsSt.loupeEnabled.val = !settingsSt.loupeEnabled.eff
+      break
   }
 }
 
@@ -65,7 +77,8 @@ const shortcuts = computed(() => [
   [t('maa.crop.help.wheel'), t('maa.crop.help.zoom')],
   [t('maa.crop.help.middle-drag'), t('maa.crop.help.pan')],
   ['Esc', t('maa.crop.help.esc')],
-  ['Ctrl + Enter', t('maa.crop.help.run-test')]
+  ['Ctrl + Enter', t('maa.crop.help.run-test')],
+  ['L', t('maa.crop.help.loupe')]
 ])
 </script>
 

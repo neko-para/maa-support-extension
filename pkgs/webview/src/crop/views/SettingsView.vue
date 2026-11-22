@@ -54,6 +54,39 @@ import * as settingsSt from '../states/settings'
       </n-flex>
     </n-card>
 
+    <n-card :title="t('maa.crop.settings.group.loupe')" size="small">
+      <n-flex vertical>
+        <settings-switch
+          :inst="settingsSt.loupeEnabled"
+          :title="t('maa.crop.settings.loupe-enabled')"
+          on=""
+          off=""
+        ></settings-switch>
+        <template v-if="settingsSt.loupeEnabled.eff">
+          <settings-input-number
+            :inst="settingsSt.loupeSize"
+            :title="t('maa.crop.settings.loupe-size')"
+            :min="96"
+            :max="360"
+            :step="8"
+          ></settings-input-number>
+          <settings-input-number
+            :inst="settingsSt.loupeZoom"
+            :title="t('maa.crop.settings.loupe-zoom')"
+            :min="2"
+            :max="16"
+            :step="1"
+          ></settings-input-number>
+          <settings-switch
+            :inst="settingsSt.loupeGrid"
+            :title="t('maa.crop.settings.loupe-grid')"
+            on=""
+            off=""
+          ></settings-switch>
+        </template>
+      </n-flex>
+    </n-card>
+
     <!-- 低频项默认折叠：指针轴、识别结果显示样式 -->
     <n-collapse arrow-placement="right" :default-expanded-names="[]">
       <n-collapse-item :title="t('maa.crop.settings.group.advanced')" name="advanced">

@@ -1,24 +1,15 @@
 import * as fs from 'fs/promises'
-import type { Node } from 'jsonc-parser'
 import { v4 } from 'uuid'
 import * as vscode from 'vscode'
 
 import { locale, t } from '@nekosu/maa-locale'
-import type { AbsolutePath } from '@nekosu/maa-pipeline-manager'
-import type {
-  ControlHostState,
-  ControlHostToWeb,
-  ControlWebToHost,
-  InterfaceRevealOption
-} from '@nekosu/maa-types'
+import type { ControlHostState, ControlHostToWeb, ControlWebToHost } from '@nekosu/maa-types'
 
 import { commands } from '../../command'
 import { isMaaAssistantArknights } from '../../utils/fs'
-import { logger } from '../../utils/logger'
 import { getTooltipDisabled } from '../../utils/settings'
 import { WebviewProvider, provideWebview } from '../../utils/webview/view'
 import { BaseService, context } from '../context'
-import { convertRange } from '../language/utils'
 import {
   interfaceService,
   launchService,
@@ -28,6 +19,7 @@ import {
   shortcutService,
   stateService
 } from '../registry'
+import { revealInterface } from '../utils/interfaceReveal'
 import { isCtrlDev } from './dev'
 
 export class WebviewControlService extends BaseService {
@@ -78,6 +70,9 @@ export class WebviewControlService extends BaseService {
             case 'crop-tool':
               await vscode.commands.executeCommand(commands.OpenCrop)
               break
+            case 'task-config':
+              await vscode.commands.executeCommand(commands.OpenTaskConfig)
+              break
             case 'switch-maa-ver':
               await vscode.commands.executeCommand(commands.NativeSelectMaa)
               break
@@ -113,6 +108,18 @@ export class WebviewControlService extends BaseService {
         case 'revealConfig':
           rootService.revealConfig()
           break
+        case 'openTaskConfig':
+          await vscode.commands.executeCommand(commands.OpenTaskConfig)
+          this.provider?.response(data.seq, null)
+          break
+        case 'selectTaskConfig': {
+          const result = await interfaceService.switchTaskConfig(data.id)
+          if (!result.ok) {
+            vscode.window.showErrorMessage(result.error)
+          }
+          this.provider?.response(data.seq, result)
+          break
+        }
         case 'selectResource':
           interfaceService.reduceConfig({
             resource: data.name
@@ -206,56 +213,23 @@ export class WebviewControlService extends BaseService {
           break
         }
         case 'usePreset': {
-          const presetInfo = interfaceService.interfaceJson.preset?.find(
-            preset => preset.name === data.preset
-          )
-          if (!presetInfo) {
-            break
+          const result = await interfaceService.applyPresetToActive(data.preset)
+          if (!result.ok) {
+            vscode.window.showErrorMessage(result.error)
           }
-          interfaceService.reduceConfig({
-            task:
-              presetInfo.task?.map(presetTask => {
-                return {
-                  name: presetTask.name,
-                  option: presetTask.option ?? {},
-                  __key: v4()
-                }
-              }) ?? []
-          })
           break
         }
         case 'addTask':
-          interfaceService.reduceConfig({
-            task: (interfaceService.interfaceConfigJson.task ?? []).concat([
-              {
-                name: data.task,
-                option: {},
-                __key: v4()
-              }
-            ])
-          })
+          await interfaceService.addTasks([data.task])
           break
         case 'removeTask':
-          interfaceService.reduceConfig({
-            task:
-              interfaceService.interfaceConfigJson.task?.filter(task => task.__key !== data.key) ??
-              []
-          })
+          await interfaceService.removeTasks([data.key])
           break
-        case 'configTask': {
-          const tasks = interfaceService.interfaceConfigJson.task
-          const task = tasks?.find(info => info.__key === data.key)
-          if (task) {
-            task.option = task.option ?? {}
-            task.option[data.option] = data.value
-            interfaceService.reduceConfig({
-              task: tasks
-            })
-          }
+        case 'configTask':
+          await interfaceService.configTask(data.key, data.option, data.value)
           break
-        }
         case 'revealInterface': {
-          this.revealInterface(data.dest)
+          await revealInterface(data.dest)
           break
         }
         case 'launch': {
@@ -321,6 +295,10 @@ export class WebviewControlService extends BaseService {
       this.pushState()
     })
 
+    this.defer = interfaceService.onLocaleChanged(() => {
+      this.pushState()
+    })
+
     this.defer = serverService.onStatusChanged(() => {
       this.pushState()
     })
@@ -340,93 +318,6 @@ export class WebviewControlService extends BaseService {
     })
   }
 
-  async revealInterface(dest?: InterfaceRevealOption) {
-    const bundle = interfaceService.interfaceBundle
-    if (!bundle) {
-      return
-    }
-
-    let loc:
-      | {
-          file: AbsolutePath
-          location: Node
-        }
-      | undefined = undefined
-
-    switch (dest?.type) {
-      case 'entry':
-        loc = bundle.info.refs.find(
-          ref =>
-            ref.type === 'interface.task_entry' &&
-            ref.target === dest.entry &&
-            ref.task === dest.task
-        )
-        break
-      case 'controller':
-        loc = bundle.info.decls.find(
-          decl => decl.type === 'interface.controller' && decl.name === dest.ctrl
-        )
-        break
-      case 'resource':
-        loc = bundle.info.decls.find(
-          decl => decl.type === 'interface.resource' && decl.name === dest.res
-        )
-        break
-      case 'task':
-        loc = bundle.info.decls.find(
-          decl => decl.type === 'interface.task' && decl.name === dest.task
-        )
-        break
-      case 'option':
-        loc = bundle.info.decls.find(
-          decl => decl.type === 'interface.option' && decl.name === dest.option
-        )
-        break
-      case 'case':
-        loc = bundle.info.decls.find(
-          decl =>
-            decl.type === 'interface.case' && decl.name === dest.case && decl.option === dest.option
-        )
-        break
-      case 'input':
-        loc = bundle.info.decls.find(
-          decl =>
-            decl.type === 'interface.input' &&
-            decl.name === dest.name &&
-            decl.option === dest.option
-        )
-        break
-      case 'option_ref':
-        loc = bundle.info.refs
-          .filter(ref => ref.type === 'interface.option')
-          .find(
-            ref =>
-              ref.trace.name === dest.trace.name &&
-              ref.trace.from === dest.trace.from &&
-              ref.trace.origin === dest.trace.origin
-          )
-        break
-    }
-    if (loc) {
-      try {
-        const doc = await vscode.workspace.openTextDocument(loc.file)
-        const editor = await vscode.window.showTextDocument(doc, vscode.ViewColumn.Active)
-        if (editor) {
-          const range = convertRange(doc, loc.location)
-          editor.revealRange(range)
-          editor.selection = new vscode.Selection(range.start, range.end)
-        }
-      } catch (err) {
-        logger.error(`${err}`)
-      }
-    } else {
-      if (bundle.file) {
-        const doc = await vscode.workspace.openTextDocument(bundle.file)
-        await vscode.window.showTextDocument(doc, vscode.ViewColumn.Active)
-      }
-    }
-  }
-
   get state(): ControlHostState {
     return {
       isMAA: isMaaAssistantArknights,
@@ -444,6 +335,9 @@ export class WebviewControlService extends BaseService {
       refreshingInterface: rootService.refreshing,
 
       interfaceConfigJson: interfaceService.interfaceConfigJson,
+      taskConfigs: interfaceService.listTaskConfigs(),
+      activeTaskConfig: interfaceService.activeTaskConfigId,
+      interfaceLocaleVersion: interfaceService.localeVersion,
 
       evalTaskConfig: stateService.state.evalTaskConfig,
       tooltipDisabled: getTooltipDisabled()

@@ -16,7 +16,7 @@
 
 ## @mse/extension
 
-- [x] **TODO-7** — **无依赖注入**: 已拆分 composition root 与服务注册表。`service/index.ts` 按依赖顺序构造核心服务，并通过零运行时实现依赖的 `service/registry.ts` 逐个立即发布 live binding，再构造 Provider 并按显式顺序执行 `init()`；这样后续服务的构造函数可以安全读取已发布的前置依赖。18 个服务/Provider 不再反向导入 index。当前服务服从 extension 单实例生命周期，完整 DI 容器收益不足，因此保留类型化 registry，并用 TypeScript AST 架构测试固定发布顺序、禁止实现重新导入 composition root 或让 registry 引入运行时实现依赖。
+- [x] **TODO-7** — **无依赖注入**: 已拆分 composition root 与服务注册表。`service/index.ts` 按依赖顺序构造核心服务，并通过零运行时实现依赖的 `service/registry.ts` 逐个立即发布 live binding，再构造 Provider 并按显式顺序执行 `init()`；这样后续服务的构造函数可以安全读取已发布的前置依赖。19 个服务/Provider 不再反向导入 index。当前服务服从 extension 单实例生命周期，完整 DI 容器收益不足，因此保留类型化 registry，并用 TypeScript AST 架构测试固定发布顺序、禁止实现重新导入 composition root 或让 registry 引入运行时实现依赖。
 - [x] **TODO-8** — **MaaErrorDelegateImpl 静默吞错误**: 已确认这两个回调属于用户手动执行 MaaExpression 求值，而非后台 pipeline 解析诊断；回调也不含可用于编辑器诊断的文件位置。现在会在单次求值中收集并去重，求值失败时提示具体的阻断任务。`warnCannotFindBaseTask` 不直接提示用户：在 MaaAssistantArknights 官方服资源的 3252 个任务中，有 1463 个合法任务名称包含 `@` 但不存在对应后缀基任务；该回调仅用于从失败详情中排除这种非阻断 miss，避免大量误报。
 - [x] **TODO-9** — **硬编码路径假设**: 已确认三处路径均为有意约定，无需配置化：`src/MaaCore` 是可靠的 MaaAssistantArknights 项目标识，`config/maa_pi_config.json` 是插件项目配置的固定路径，工作区根目录的 `maatools.config.mts` 是 maa-tools 的约定配置入口。约定已记录到 extension 技术文档。
 - [x] **TODO-10** — **Proxy IPC 无 `then` 处理**: 已确认 extension 和 maa-server 的 IPC Proxy 均需对 `then` 返回 `undefined`，避免被 `await` / Promise 解析误判为 thenable 并发起错误 RPC。这是必要的 Proxy 兼容处理，已记录到 [ipc-architecture.md](extra/ipc-architecture.md#proxy-模式)。
@@ -33,6 +33,8 @@
 `，打开任何含 interface.json 的目录都会生成该文件；用户项目若对 json 跑 `prettier --check` 会变红（本仓库 `pkgs/prettier-plugin-maafw-sort/test/interface/` fixture 即复现）。已修复：写入时补 `
 `，旧文件在下次配置变更写入时自愈。仓库侧 `**/config/maa_pi_config.json` gitignore 保留（运行时状态不应入库）。
 
+- [ ] **TODO-60** — **多窗口并发写任务配置无锁**: `config/mse-*.json` 的读写没有文件锁，也没有跨窗口协调；两个 VS Code 窗口打开同一 interface 项目时，各自的 host 会同时写配置文件和 `maa_pi_config.json.task` 镜像，可能互相覆盖。当前建议约定同一项目只开一个窗口编辑任务配置；后续如需加固，可按文件 mtime/版本检测冲突并提示。
+
 ## @mse/webview
 
 - [x] **TODO-16** — **独立的 locale 系统**: 与 TODO-5 是同一问题，已合并审查。Webview 字典只服务浏览器端 Vue UI，`@nekosu/maa-locale` 字典服务 extension host、pipeline-manager 和 checker；两者没有需要同步的相同 key，因此保留独立字典和状态模型。
@@ -43,7 +45,7 @@
 - [ ] **TODO-52** — **IPC 监听器不校验消息来源**: `utils/ipc.ts` 的 `window.addEventListener('message')` 既不比对 `event.source` 也不比对 `origin`，而 launch 面板的 analyzer `<iframe>` 加载的是用户填写的 URL，该页面可以直接向父窗口发消息，伪造 `__updateBodyClass`、带任意 `seq` 的 `__response` 或任意 host 指令；两处 `JSON.parse(event.data)` 也没有 try/catch，一条坏消息就会让监听器抛异常、后续处理中断（dev 模式下表现为 HMR 中转失联）。下一步：只接受父窗口来源，解析包 try/catch 并校验 `builtin`/`command` 形状，`extension/src/utils/webview/forward.html` 同样处理。`launch/states/analyzer.ts` 已有 `event.source` 校验，不受影响。
 - [ ] **TODO-53** — **postMessage 用通配 targetOrigin**: 5 处 `postMessage(..., '*')`——`utils/ipc.ts`（dev 父窗口）、`launch/states/analyzer.ts` 两处（发给用户配置的 analyzer URL）、`forward.html` 两处。下一步：analyzer 两处钉到该 URL 的 origin，并在 `handleWindowMessage` 校验 `event.origin`；`Origin` API 需要 Chrome 145（基线 142 不可用），改用 `new URL(...).origin` 比较。
 - [ ] **TODO-54** — **CSP 放行 `'unsafe-eval'` 且缺关键指令**: `extension/src/utils/webview/data.ts` 的 cspMeta 含 `script-src 'unsafe-eval'`，缺 `object-src`/`base-uri`/`form-action`。已核实构建产物 `release/webview/assets/*.js` 中 `new Function(` 与 `eval(` 均出现 0 次，生产构建大概率不需要 `unsafe-eval`（dev 的 Vite HMR 另论）。下一步：按环境拆分 CSP，prod 去掉 `unsafe-eval` 并补齐上述指令；`frame-src` 保持现状（analyzer URL 用户可填，无法静态收敛）。改完须跑一次打包版本确认无 CSP 报错。
-- [ ] **TODO-55** — **三个 webview 入口缺 doctype 与 lang**: `control.html`/`crop.html`/`launch.html` 均以 `<html>` 开头，构建产物同样如此，三个 webview 因此都在怪异模式下渲染（`document.compatMode` 为 `BackCompat`）；`lang` 缺失也不满足 WCAG 3.1.1。下一步：补 `<!doctype html>` 与 `lang`，但**须单独一个提交并做三个 webview 的视觉回归**——标准模式下百分比高度解析会收紧，launch 面板 `.launch-root(100vh)` → `n-card(100%)` → `n-flex(100%)` → `.analyzer-iframe(100%)` 这条链最可能塌陷。
+- [ ] **TODO-55** — **webview 入口缺 doctype 与 lang**: `control.html`/`crop.html`/`launch.html`/`task.html` 均以 `<html>` 开头，构建产物同样如此，四个 webview 因此都在怪异模式下渲染（`document.compatMode` 为 `BackCompat`）；`lang` 缺失也不满足 WCAG 3.1.1。下一步：补 `<!doctype html>` 与 `lang`，但**须单独一个提交并做四个 webview 的视觉回归**——标准模式下百分比高度解析会收紧，launch 面板 `.launch-root(100vh)` → `n-card(100%)` → `n-flex(100%)` → `.analyzer-iframe(100%)` 这条链最可能塌陷。
 - [ ] **TODO-56** — **折叠面板内容无法被页内查找命中**: `crop/views/SettingsView.vue` 用 `n-collapse`，收起态是 `display: none`，浏览器 Ctrl+F 找不到「高级」区块里的文字，互斥也靠 JS。下一步：改成 `<details name>`，收起态用 `content-visibility: hidden`（`::details-content` 已 Baseline）保持可搜索。仅此一处，成本低。
 - [ ] **TODO-57** — **用 JS 滚动条组件代替原生 CSS**: 4 处 `n-scrollbar`（`crop/App.vue` 两处、`control/App.vue`、`components/JsonCode.vue`）用 JS 实现滚动条，而 `scrollbar-color`/`scrollbar-width` 已是 Baseline（Chrome 121）。下一步：换 `overflow: auto` + 这两个属性，收益是少一层 JS 与更跟手的滚动；视觉可能有细微差异，优先级低于 TODO-51/52。
 - [ ] **TODO-58** — **平台 API 与类型卫生**: ①`utils/ipc.ts` 用已废弃的 `event.keyCode`，改 `event.key` + 修饰键；②同文件 5 处 `document.execCommand(...)` 是 dev 模式按键模拟，**保留不动**，删掉可能让 dev 里粘贴/撤销失效；③`utils/theme.ts` 与 `utils/tools.ts` 的 `NodeJS.Timeout` 改 `ReturnType<typeof setTimeout>`；④`100vh`/`100vw` 共 4 处，桌面 webview 无移动端地址栏，改 `dvh`/`dvw` 收益接近 0，**记为不做**；⑤`control/components/LocaleText.vue` 的 `v-html` 内容全部来自可信字典，**暂不动**（Sanitizer `setHTML()` 需要 Chrome 146，高于基线）。

@@ -7,6 +7,7 @@
   "maa.command.toggle-pause": "Maa: 暂停/继续全部运行实例",
   "maa.command.stop": "Maa: 停止全部运行实例",
   "maa.command.screencap": "Maa: 截图",
+  "maa.command.open-task-config": "Maa: 打开任务配置",
   "maa.command.open-crop": "Maa: 打开截图工具",
   "maa.command.reveal-control-panel": "Maa: 展示控制面板",
   "maa.command.native.select-maa": "Maa: 选择 MaaFramework 版本",

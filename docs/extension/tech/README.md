@@ -33,6 +33,7 @@ src/
     ├── mpeProtocol.ts        # mpe-embed 协议校验与类型、JSONC 写回、`.mpe.json` 合并/拆分、sidecar 判定、加载授权
     ├── root.ts               # RootService — 资源根目录扫描
     ├── interface.ts          # InterfaceService — 接口包管理
+    ├── taskConfig.ts         # 任务配置文件的解析、枚举与原子写入（config/mse-*.json）
     ├── launch.ts             # LaunchService — 任务启动编排
     ├── command.ts            # CommandService — VSCode 命令注册
     ├── debug.ts              # DebugService — 调试适配器
@@ -42,6 +43,7 @@ src/
     ├── webview/
     │   ├── control.ts        # WebviewControlService — 控制面板
     │   ├── launch.ts         # WebviewLaunchPanel — 启动面板
+    │   ├── task.ts           # WebviewTaskConfigService — 任务配置面板（单例编辑器标签页）
     │   └── crop.ts           # WebviewCropPanel — 裁剪面板
     ├── language/
     │   ├── interface/        # interface.json 语言特性提供者
@@ -69,6 +71,7 @@ src/
         ├── process.ts        # 子进程启动 + UAC 提权
         ├── content.ts        # VSCode 内容加载器/监视器适配器
         ├── png.ts            # PNG data URL 辅助
+        ├── interfaceReveal.ts # interface 声明/引用定位（控制面板与任务面板共用）
         ├── debounce.ts       # debounce 工具
         ├── flush.ts          # FlushHelper 抽象类
         ├── promise.ts        # makePromise() 延迟 Promise
@@ -101,6 +104,7 @@ DisposableHelper
        ├── StatusBarService
        ├── AgentService
        ├── WebviewControlService
+       ├── WebviewTaskConfigService
        ├── InterfaceLanguageProvider → Interface*Providers
        └── PipelineLanguageProvider → Pipeline*Providers
 ```
@@ -132,8 +136,20 @@ DisposableHelper
 以下路径是插件与项目、工具链之间的固定约定，不提供额外配置项：
 
 - 工作区根目录存在 `src/MaaCore` 时，可靠地识别为 MaaAssistantArknights 项目并启用 MAA 兼容模式
-- 每个 interface 项目的 `config/maa_pi_config.json` 保存该项目的插件配置
+- 每个 interface 项目的 `config/maa_pi_config.json` 是 MaaPiCli 的用户配置文件（MaaFramework 内核与 MaaToolkit 都不读它），插件在其中保存 controller/resource/`__locale` 等全局配置；其中 `task` 仅镜像当前激活的任务配置，供 Launch 和旧版插件使用
+- 每个 interface 项目的 `config/mse-<id>.json` 是任务配置的私有真源（一配置一文件，字段为 `version/name/order/task`），只在非 MAA 模式读写；`config/maa_pi_config.json.task` 不是真源，加载时会用 `mse-*.json` 的激活配置重新镜像。该文件不属于 MaaFW/MaaPiCli 的 schema，MaaPiCli 即便重写 `maa_pi_config.json` 也只影响镜像
 - 工作区根目录的 `maatools.config.mts` 是 maa-tools 配置入口；插件同时监视该文件的变更
+
+## 任务配置数据流
+
+任务配置以 `config/mse-*.json` 的文件集合为磁盘真源：
+
+- `loadInterface()` 末尾调用 `loadTaskConfigs()` 枚举 `config/mse-*.json`；非 `mse-*` 文件（含 `maa_pi_config.json`）、临时文件与无法解析的坏文件都跳过，坏文件记日志并在任务配置面板顶部提示、不阻塞其余配置。没有任何配置时创建一个空「默认配置」，**不从旧 `maa_pi_config.json.task` 迁移**
+- 加载时补齐并跨配置去重任务的 `__key`，按 `order` 升序排列；缺失或重复的 `order` 规范化后回写
+- 激活配置 id 存 `StateService.state.activeTaskConfigByInterface`（workspaceState，按 `interfaceRelative` 键）；缺失或失效时优先选择与 `maa_pi_config.json.task` 内容一致的配置，否则回落 `order` 最小者
+- 任何任务变更统一走 `commitTaskConfigs()`：写激活配置的 `mse-<id>.json`（先写 `.tmp` 再 `rename`，原子替换）→ `interfaceConfigJson.task = active.task` → `reduceConfig()` 写 `maa_pi_config.json` → 触发 `interfaceConfigChanged`。控制面板与任务配置面板都订阅该事件，从同一份快照读取任务，不存在第二个数据源
+- 配置级 CRUD / 排序只改对应的 `mse-*.json`；切换激活配置会更新 workspaceState 并重写 `task` 镜像；删除激活配置时回落到相邻配置（优先后一个）。最后一个配置与正在运行/被启动占用的配置拒绝删除
+- MAA 模式下 `loadTaskConfigs()` 直接跳过：不扫描/创建 `mse-*.json`，不镜像 `task`；`maa.open-task-config` 命令同样拒绝并提示在 MAA GUI 配置任务
 
 ## maa-server 连接生命周期
 

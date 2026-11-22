@@ -7,6 +7,7 @@
   "maa.command.toggle-pause": "Maa: pause or continue all running instances",
   "maa.command.stop": "Maa: stop all running instances",
   "maa.command.screencap": "Maa: take screenshot",
+  "maa.command.open-task-config": "Maa: open task configuration",
   "maa.command.open-crop": "Maa: open crop tool",
   "maa.command.reveal-control-panel": "Maa: reveal control panel",
   "maa.command.native.select-maa": "Maa: select MaaFramework version",

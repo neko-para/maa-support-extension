@@ -34,6 +34,7 @@ import { ShortcutService } from './shortcut'
 import { StateService } from './state'
 import { StatusBarService } from './statusBar'
 import { WebviewControlService } from './webview/control'
+import { WebviewTaskConfigService } from './webview/task'
 
 export { context } from './context'
 export {
@@ -56,6 +57,7 @@ export let pipelineLanguageServices: PipelineLanguageProvider[]
 export let interfaceLanguageServices: InterfaceLanguageProvider[]
 
 export let webviewControlService: WebviewControlService
+export let webviewTaskConfigService: WebviewTaskConfigService
 
 export async function init(ctx: vscode.ExtensionContext) {
   initContext(ctx)
@@ -104,6 +106,7 @@ export async function init(ctx: vscode.ExtensionContext) {
   ]
 
   webviewControlService = new WebviewControlService()
+  webviewTaskConfigService = new WebviewTaskConfigService()
 
   await services.stateService.init()
   await services.nativeService.init()
@@ -128,4 +131,5 @@ export async function init(ctx: vscode.ExtensionContext) {
   }
 
   await webviewControlService.init()
+  await webviewTaskConfigService.init()
 }

@@ -14,7 +14,8 @@
       "env": {
         "MSE_DEV_CTRL": "1",
         "MSE_DEV_CROP": "1",
-        "MSE_DEV_LAUNCH": "1"
+        "MSE_DEV_LAUNCH": "1",
+        "MSE_DEV_TASK": "1"
       }
     },
     {
@@ -26,7 +27,8 @@
       "env": {
         "MSE_DEV_CTRL": "0",
         "MSE_DEV_CROP": "0",
-        "MSE_DEV_LAUNCH": "0"
+        "MSE_DEV_LAUNCH": "0",
+        "MSE_DEV_TASK": "0"
       }
     }
   ]

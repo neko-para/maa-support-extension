@@ -20,19 +20,51 @@ import {
   buildResourceRuntime,
   buildTaskRuntime
 } from '@nekosu/maa-pipeline-manager'
+import type { TaskActionResult } from '@nekosu/maa-types'
 
 import { MaaErrorDelegateImpl } from '../utils/eval'
 import { isMaaAssistantArknights } from '../utils/fs'
+import { logger } from '../utils/logger'
 import { BaseService } from './context'
 import { linuxControllerMinimumMaaVersion } from './native'
-import { diagnosticService, nativeService, rootService, serverService } from './registry'
+import {
+  diagnosticService,
+  nativeService,
+  rootService,
+  serverService,
+  stateService
+} from './registry'
+import {
+  type TaskConfigEntry,
+  applyTaskConfigOrder,
+  createTaskConfigEntry,
+  deleteTaskConfigEntry,
+  ensureUniqueTaskKeys,
+  loadTaskConfigsFromDir,
+  sortTaskConfigEntries,
+  writeTaskConfigEntry
+} from './taskConfig'
 import { VscodeContentLoader, VscodeContentWatcher } from './utils/content'
 
 export class InterfaceService extends BaseService {
   interfaceBundle?: InterfaceBundle
   interfaceConfigJson: InterfaceConfig
+  taskConfigs: TaskConfigEntry[] = []
+  taskConfigLoadErrors: string[] = []
+  activeTaskConfigId?: string
+  /** interface 语言包加载完成次数，供 webview 重试 $locale 翻译 */
+  localeVersion = 0
   private interfaceLoad: Promise<void> = Promise.resolve()
   readonly evalErrorDelegate = new MaaErrorDelegateImpl()
+
+  get activeTaskConfig() {
+    return this.taskConfigs.find(entry => entry.id === this.activeTaskConfigId)
+  }
+
+  private get taskConfigDir(): string | null {
+    const root = rootService.activeResource
+    return root ? path.join(root.dirUri.fsPath, 'config') : null
+  }
 
   get interfaceJson(): Interface {
     if (!this.interfaceBundle?.content.object) {
@@ -111,6 +143,9 @@ export class InterfaceService extends BaseService {
     this.defer = this.resourceChanged
     this.defer = this.pipelineChanged
     this.defer = this.localeChanged
+    this.defer = this.onLocaleChanged(() => {
+      this.localeVersion += 1
+    })
 
     this.defer = {
       dispose: () => {
@@ -153,6 +188,9 @@ export class InterfaceService extends BaseService {
 
     this.interfaceBundle = undefined
     this.interfaceConfigJson = {}
+    this.taskConfigs = []
+    this.taskConfigLoadErrors = []
+    this.activeTaskConfigId = undefined
 
     const root = rootService.activeResource
     if (!root) {
@@ -197,10 +235,363 @@ export class InterfaceService extends BaseService {
 
     const fixCfg = this.fixConfig()
     if (fixCfg) {
-      this.reduceConfig(fixCfg)
+      await this.reduceConfig(fixCfg)
     } else {
       this.interfaceConfigChanged.fire()
     }
+
+    await this.loadTaskConfigs()
+  }
+
+  /** 加载 `config/mse-*.json`；MAA 模式保持现状，不创建/镜像任何任务配置 */
+  async loadTaskConfigs() {
+    this.taskConfigs = []
+    this.taskConfigLoadErrors = []
+    this.activeTaskConfigId = undefined
+    const dir = this.taskConfigDir
+    if (!dir || isMaaAssistantArknights) {
+      return
+    }
+
+    let loaded = await loadTaskConfigsFromDir(dir)
+    this.taskConfigLoadErrors = loaded.failed
+    if (loaded.failed.length > 0) {
+      logger.warn(`skip invalid task config files: ${loaded.failed.join(', ')}`)
+    }
+    if (loaded.entries.length === 0) {
+      const entry = createTaskConfigEntry(t('maa.task.config.default-config-name'), 0)
+      try {
+        await writeTaskConfigEntry(dir, entry)
+        loaded = { entries: [entry], failed: loaded.failed, dirty: [] }
+      } catch (err) {
+        logger.error(`create default task config failed: ${err}`)
+        return
+      }
+    }
+
+    const changedKeys = ensureUniqueTaskKeys(loaded.entries)
+    for (const entry of loaded.entries) {
+      if (!changedKeys.has(entry.id) && !loaded.dirty.includes(entry.id)) {
+        continue
+      }
+      try {
+        await writeTaskConfigEntry(dir, entry)
+      } catch (err) {
+        logger.warn(`rewrite task config ${entry.id} failed: ${err}`)
+      }
+    }
+
+    this.taskConfigs = sortTaskConfigEntries(loaded.entries)
+    const interfaceKey = rootService.activeResource?.interfaceRelative ?? ''
+    const saved = stateService.state.activeTaskConfigByInterface ?? {}
+    let activeId = saved[interfaceKey]
+    if (!activeId || !this.taskConfigs.some(entry => entry.id === activeId)) {
+      const mirrored = JSON.stringify(this.interfaceConfigJson.task ?? [])
+      const matched = this.taskConfigs.find(entry => JSON.stringify(entry.task) === mirrored)
+      activeId = (matched ?? this.taskConfigs[0]).id
+      stateService.reduce({
+        activeTaskConfigByInterface: {
+          ...saved,
+          [interfaceKey]: activeId
+        }
+      })
+    }
+    this.activeTaskConfigId = activeId
+
+    const active = this.activeTaskConfig
+    if (!active) {
+      return
+    }
+    if (JSON.stringify(this.interfaceConfigJson.task ?? []) !== JSON.stringify(active.task)) {
+      await this.reduceConfig({ task: structuredClone(active.task) })
+    } else {
+      this.interfaceConfigChanged.fire()
+    }
+  }
+
+  listTaskConfigs() {
+    return this.taskConfigs.map(entry => {
+      return {
+        id: entry.id,
+        name: entry.name,
+        order: entry.order,
+        count: entry.task.length
+      }
+    })
+  }
+
+  private taskFail(error: string): TaskActionResult {
+    return { ok: false, error }
+  }
+
+  private taskOk(): TaskActionResult {
+    return { ok: true }
+  }
+
+  private async commitTaskConfigs(): Promise<TaskActionResult> {
+    const active = this.activeTaskConfig
+    const dir = this.taskConfigDir
+    if (!active || !dir) {
+      return this.taskFail(t('maa.task.config.error.no-interface'))
+    }
+    try {
+      await writeTaskConfigEntry(dir, active)
+      await this.reduceConfig({ task: structuredClone(active.task) })
+      return this.taskOk()
+    } catch (err) {
+      logger.error(`commit task config failed: ${err}`)
+      return this.taskFail(t('maa.task.config.error.write-failed', `${err}`))
+    }
+  }
+
+  async createTaskConfig(name: string): Promise<TaskActionResult> {
+    const dir = this.taskConfigDir
+    if (!dir) {
+      return this.taskFail(t('maa.task.config.error.no-interface'))
+    }
+    const order = this.taskConfigs.reduce((max, entry) => Math.max(max, entry.order), -1) + 1
+    const entry = createTaskConfigEntry(
+      name.trim() || t('maa.task.config.default-config-name'),
+      order
+    )
+    try {
+      await writeTaskConfigEntry(dir, entry)
+    } catch (err) {
+      logger.error(`create task config failed: ${err}`)
+      return this.taskFail(t('maa.task.config.error.write-failed', `${err}`))
+    }
+    this.taskConfigs = sortTaskConfigEntries([...this.taskConfigs, entry])
+    return this.switchTaskConfig(entry.id)
+  }
+
+  async renameTaskConfig(id: string, name: string): Promise<TaskActionResult> {
+    const entry = this.taskConfigs.find(info => info.id === id)
+    if (!entry) {
+      return this.taskFail(t('maa.task.config.error.not-found'))
+    }
+    const finalName = name.trim()
+    if (!finalName) {
+      return this.taskFail(t('maa.task.config.error.invalid-name'))
+    }
+    const dir = this.taskConfigDir
+    if (!dir) {
+      return this.taskFail(t('maa.task.config.error.no-interface'))
+    }
+    entry.name = finalName
+    try {
+      await writeTaskConfigEntry(dir, entry)
+    } catch (err) {
+      logger.error(`rename task config failed: ${err}`)
+      return this.taskFail(t('maa.task.config.error.write-failed', `${err}`))
+    }
+    this.interfaceConfigChanged.fire()
+    return this.taskOk()
+  }
+
+  async duplicateTaskConfig(id: string): Promise<TaskActionResult> {
+    const source = this.taskConfigs.find(entry => entry.id === id)
+    const dir = this.taskConfigDir
+    if (!source || !dir) {
+      return this.taskFail(
+        source ? t('maa.task.config.error.no-interface') : t('maa.task.config.error.not-found')
+      )
+    }
+    const order = this.taskConfigs.reduce((max, entry) => Math.max(max, entry.order), -1) + 1
+    const entry = createTaskConfigEntry(t('maa.task.config.copy-name', source.name), order)
+    entry.task = structuredClone(source.task).map(task => {
+      return {
+        ...task,
+        __key: v4()
+      }
+    })
+    try {
+      await writeTaskConfigEntry(dir, entry)
+    } catch (err) {
+      logger.error(`duplicate task config failed: ${err}`)
+      return this.taskFail(t('maa.task.config.error.write-failed', `${err}`))
+    }
+    this.taskConfigs = sortTaskConfigEntries([...this.taskConfigs, entry])
+    return this.switchTaskConfig(entry.id)
+  }
+
+  async deleteTaskConfig(id: string): Promise<TaskActionResult> {
+    if (this.taskConfigs.length <= 1) {
+      return this.taskFail(t('maa.task.config.error.last-config'))
+    }
+    const ordered = sortTaskConfigEntries(this.taskConfigs)
+    const index = ordered.findIndex(entry => entry.id === id)
+    if (index < 0) {
+      return this.taskFail(t('maa.task.config.error.not-found'))
+    }
+    if (this.isTaskConfigInUse(id)) {
+      return this.taskFail(t('maa.task.config.error.in-use'))
+    }
+    const dir = this.taskConfigDir
+    if (!dir) {
+      return this.taskFail(t('maa.task.config.error.no-interface'))
+    }
+    const wasActive = this.activeTaskConfigId === id
+    const fallback = ordered[index + 1] ?? ordered[index - 1]
+    try {
+      await deleteTaskConfigEntry(dir, id)
+    } catch (err) {
+      logger.error(`delete task config failed: ${err}`)
+      return this.taskFail(t('maa.task.config.error.write-failed', `${err}`))
+    }
+    this.taskConfigs = this.taskConfigs.filter(entry => entry.id !== id)
+    if (wasActive) {
+      return this.switchTaskConfig(fallback.id)
+    }
+    this.interfaceConfigChanged.fire()
+    return this.taskOk()
+  }
+
+  async reorderTaskConfigs(ids: string[]): Promise<TaskActionResult> {
+    const reordered = applyTaskConfigOrder(this.taskConfigs, ids)
+    const dir = this.taskConfigDir
+    if (!reordered || !dir) {
+      return this.taskFail(
+        reordered ? t('maa.task.config.error.no-interface') : t('maa.task.config.error.not-found')
+      )
+    }
+    try {
+      for (const entry of reordered) {
+        await writeTaskConfigEntry(dir, entry)
+      }
+    } catch (err) {
+      logger.error(`reorder task configs failed: ${err}`)
+      return this.taskFail(t('maa.task.config.error.write-failed', `${err}`))
+    }
+    this.taskConfigs = reordered
+    this.interfaceConfigChanged.fire()
+    return this.taskOk()
+  }
+
+  async switchTaskConfig(id: string): Promise<TaskActionResult> {
+    const entry = this.taskConfigs.find(info => info.id === id)
+    if (!entry) {
+      return this.taskFail(t('maa.task.config.error.not-found'))
+    }
+    this.activeTaskConfigId = id
+    const interfaceKey = rootService.activeResource?.interfaceRelative ?? ''
+    stateService.reduce({
+      activeTaskConfigByInterface: {
+        ...(stateService.state.activeTaskConfigByInterface ?? {}),
+        [interfaceKey]: id
+      }
+    })
+    try {
+      await this.reduceConfig({ task: structuredClone(entry.task) })
+    } catch (err) {
+      logger.error(`switch task config failed: ${err}`)
+      return this.taskFail(t('maa.task.config.error.write-failed', `${err}`))
+    }
+    return this.taskOk()
+  }
+
+  isTaskConfigInUse(id: string) {
+    return Object.values(serverService.instMap).some(panel => panel.taskConfigId === id)
+  }
+
+  async addTasks(names: string[]): Promise<TaskActionResult> {
+    const active = this.activeTaskConfig
+    if (!active) {
+      return this.taskFail(t('maa.task.config.error.no-interface'))
+    }
+    let changed = false
+    for (const name of names) {
+      if (!name || active.task.some(task => task.name === name)) {
+        continue
+      }
+      active.task.push({
+        name,
+        option: {},
+        __key: v4()
+      })
+      changed = true
+    }
+    return changed ? this.commitTaskConfigs() : this.taskOk()
+  }
+
+  async removeTasks(keys: string[]): Promise<TaskActionResult> {
+    const active = this.activeTaskConfig
+    if (!active) {
+      return this.taskFail(t('maa.task.config.error.no-interface'))
+    }
+    const removed = new Set(keys)
+    const next = active.task.filter(task => !task.__key || !removed.has(task.__key))
+    if (next.length === active.task.length) {
+      return this.taskOk()
+    }
+    active.task = next
+    return this.commitTaskConfigs()
+  }
+
+  async clearTasks(): Promise<TaskActionResult> {
+    const active = this.activeTaskConfig
+    if (!active) {
+      return this.taskFail(t('maa.task.config.error.no-interface'))
+    }
+    active.task = []
+    return this.commitTaskConfigs()
+  }
+
+  async reorderTasks(keys: string[]): Promise<TaskActionResult> {
+    const active = this.activeTaskConfig
+    if (!active) {
+      return this.taskFail(t('maa.task.config.error.no-interface'))
+    }
+    if (keys.length !== active.task.length) {
+      return this.taskFail(t('maa.task.config.error.not-found'))
+    }
+    const byKey = new Map(active.task.map(task => [task.__key ?? '', task]))
+    if (keys.some(key => !byKey.has(key)) || new Set(keys).size !== keys.length) {
+      return this.taskFail(t('maa.task.config.error.not-found'))
+    }
+    active.task = keys.map(key => byKey.get(key)!)
+    return this.commitTaskConfigs()
+  }
+
+  async configTask(
+    key: string,
+    option: string,
+    value: undefined | string | string[] | Record<string, string>
+  ): Promise<TaskActionResult> {
+    const active = this.activeTaskConfig
+    if (!active) {
+      return this.taskFail(t('maa.task.config.error.no-interface'))
+    }
+    const task = active.task.find(info => info.__key === key)
+    if (!task) {
+      return this.taskFail(t('maa.task.config.error.not-found'))
+    }
+    if (value === undefined) {
+      delete task.option?.[option]
+    } else {
+      task.option = task.option ?? {}
+      task.option[option] = value
+    }
+    return this.commitTaskConfigs()
+  }
+
+  async applyPresetToActive(presetName: string): Promise<TaskActionResult> {
+    const active = this.activeTaskConfig
+    if (!active) {
+      return this.taskFail(t('maa.task.config.error.no-interface'))
+    }
+    const preset = this.interfaceJson.preset?.find(info => info.name === presetName)
+    if (!preset) {
+      return this.taskFail(t('maa.task.config.error.not-found'))
+    }
+    active.task =
+      preset.task?.map(presetTask => {
+        return {
+          name: presetTask.name,
+          option: presetTask.option ?? {},
+          __key: v4()
+        }
+      }) ?? []
+    return this.commitTaskConfigs()
   }
 
   fixConfig() {
@@ -428,7 +819,7 @@ export class InterfaceService extends BaseService {
     return runtime
   }
 
-  async buildRuntime(skipTask = false) {
+  async buildRuntime(skipTask = false, taskKeys?: string[]) {
     if (!(await serverService.fetchConstants())) {
       return '初始化失败'
     }
@@ -442,7 +833,14 @@ export class InterfaceService extends BaseService {
     ).fsPath
 
     const data = this.interfaceJson
-    const config = this.interfaceConfigJson
+    const config = taskKeys
+      ? {
+          ...this.interfaceConfigJson,
+          task: (this.interfaceConfigJson.task ?? []).filter(
+            task => task.__key && taskKeys.includes(task.__key)
+          )
+        }
+      : this.interfaceConfigJson
 
     const result: Partial<InterfaceRuntime> = {}
 

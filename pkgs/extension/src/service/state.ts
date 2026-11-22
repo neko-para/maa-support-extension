@@ -17,6 +17,9 @@ export type State = {
   breakTasks?: string[]
 
   evalTaskConfig?: EvalTaskConfig
+
+  /** 每个 interface（interfaceRelative）当前激活的任务配置 id */
+  activeTaskConfigByInterface?: Record<string, string>
 }
 
 const stateKey = 'stateService:state'

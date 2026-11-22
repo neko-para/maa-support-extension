@@ -367,6 +367,7 @@ export class LaunchService extends BaseService {
       undefined,
       preserveFocus
     )
+    panel.taskConfigId = interfaceService.activeTaskConfigId
     serverService.instMap[errorOrHandle] = panel
     await panel.init()
 

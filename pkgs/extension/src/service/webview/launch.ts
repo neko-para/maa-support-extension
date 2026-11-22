@@ -25,6 +25,8 @@ export class WebviewLaunchPanel extends WebviewPanelProvider<LaunchHostToWeb, La
   ipc: IpcType
   instance: string
   runtimeRoot: string
+  /** 启动时使用的任务配置 id；用于阻止删除正在运行的配置 */
+  taskConfigId?: string
   knownTasks: string[]
   sessionId: string
   sessionStartedAt: number

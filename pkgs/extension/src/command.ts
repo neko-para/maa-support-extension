@@ -13,6 +13,7 @@ export const commands = {
   LaunchInterface: 'maa.launch-interface',
   Screencap: 'maa.screencap',
   OpenCrop: 'maa.open-crop',
+  OpenTaskConfig: 'maa.open-task-config',
 
   RevealControlPanel: 'maa.reveal-control-panel',
 

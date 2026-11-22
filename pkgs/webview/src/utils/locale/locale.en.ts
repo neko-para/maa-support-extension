@@ -61,6 +61,7 @@ export default {
   'maa.control.resource.select-resource': 'Select resource',
   'maa.control.controller.controller': 'Controller',
   'maa.control.controller.select-controller': 'Select controller',
+  'maa.control.controller.raw-config': 'Controller config JSON',
   'maa.control.controller.device-list': 'Device list',
   'maa.control.controller.window-list': 'Window list',
   'maa.control.controller.display-list': 'Display list',

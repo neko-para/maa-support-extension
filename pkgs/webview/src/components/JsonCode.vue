@@ -5,9 +5,13 @@ import estree from 'prettier/plugins/estree'
 import * as prettier from 'prettier/standalone'
 import { ref, watch } from 'vue'
 
-const props = defineProps<{
-  code: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    code: string
+    maxHeight?: string
+  }>(),
+  { maxHeight: '80vh' }
+)
 
 const formatted = ref<string>('')
 
@@ -31,7 +35,7 @@ watch(
 </script>
 
 <template>
-  <n-scrollbar style="max-height: 80vh; background-color: var(--vscode-textPreformat-background)">
+  <n-scrollbar :style="{ maxHeight, backgroundColor: 'var(--vscode-textPreformat-background)' }">
     <n-code language="json" :code="formatted" word-wrap> </n-code>
   </n-scrollbar>
 </template>

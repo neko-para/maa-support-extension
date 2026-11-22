@@ -21,6 +21,8 @@ import { ipc } from '../ipc'
 import { hostState, interfaceJson } from '../state'
 import { makeBrief } from '../utils'
 
+const showAdbConfig = ref(false)
+
 const controllerOptions = computed(() => {
   return (interfaceJson.value?.controller ?? [])
     .map((info, index) => {
@@ -432,8 +434,19 @@ function uploadImage() {
       <n-flex v-if="hostState.interfaceConfigJson?.adb" vertical>
         <span> {{ hostState.interfaceConfigJson.adb.adb_path }} </span>
         <span> {{ hostState.interfaceConfigJson.adb.address }} </span>
+        <n-button
+          text
+          size="small"
+          class="raw-config-toggle"
+          @click="showAdbConfig = !showAdbConfig"
+        >
+          {{ showAdbConfig ? '▾' : '▸' }}
+          {{ t('maa.control.controller.raw-config') }}
+        </n-button>
         <json-code
+          v-if="showAdbConfig"
           :code="JSON.stringify(hostState.interfaceConfigJson.adb.config, null, 4)"
+          max-height="260px"
         ></json-code>
       </n-flex>
     </n-card>
@@ -700,3 +713,11 @@ function uploadImage() {
     </n-card>
   </template>
 </template>
+
+<style scoped>
+.raw-config-toggle {
+  align-self: flex-start;
+  color: var(--vscode-descriptionForeground, gray);
+  font-size: 12px;
+}
+</style>

@@ -57,6 +57,7 @@ export default {
   'maa.control.resource.select-resource': '选择资源',
   'maa.control.controller.controller': '控制器',
   'maa.control.controller.select-controller': '选择控制器',
+  'maa.control.controller.raw-config': '控制器配置 JSON',
   'maa.control.controller.device-list': '设备列表',
   'maa.control.controller.window-list': '窗口列表',
   'maa.control.controller.display-list': '显示列表',

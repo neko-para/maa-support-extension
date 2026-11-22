@@ -39,7 +39,10 @@ export function useTheme(type: 'view' | 'panel') {
         inputColor: 'transparent',
         inputColorDisabled: 'transparent',
         popoverColor: type === 'view' ? viewBgColor : panelBgColor,
-        hoverColor: getVar('--vscode-toolbar-hoverBackground')
+        hoverColor: getVar('--vscode-toolbar-hoverBackground'),
+        scrollbarColor: getVar('--vscode-scrollbarSlider-background') || 'rgba(121, 121, 121, 0.4)',
+        scrollbarColorHover:
+          getVar('--vscode-scrollbarSlider-hoverBackground') || 'rgba(100, 100, 100, 0.7)'
       },
       Card: {
         borderColor: getVar('--vscode-editorWidget-border')
@@ -73,6 +76,10 @@ export function useTheme(type: 'view' | 'panel') {
     editorBackgroundColor.value =
       getVar('--vscode-editor-background') || (isDark ? '#1e1e1e' : 'white')
     theme.value = isLight ? lightTheme : darkTheme
+    const colorScheme = isDark ? 'dark' : 'light'
+    if (document.documentElement.style.colorScheme !== colorScheme) {
+      document.documentElement.style.colorScheme = colorScheme
+    }
     loaded.value = isLight || isDark
   }
 

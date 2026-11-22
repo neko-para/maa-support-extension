@@ -15,6 +15,7 @@ import TaskDescription from './TaskDescription.vue'
 import TaskIcon from './TaskIcon.vue'
 import TaskOptionHeader from './TaskOptionHeader.vue'
 import { useTaskContext } from './context'
+import { useCaseLabels } from './useCaseLabels'
 
 const props = withDefaults(
   defineProps<{
@@ -27,6 +28,7 @@ const props = withDefaults(
 )
 
 const { send } = useTaskContext()
+const caseLabels = useCaseLabels(() => props.optMeta)
 
 const optValue = computed(() => {
   return resolveOptionConfig(props.task, props.opt.name, 'checkbox')
@@ -101,7 +103,9 @@ function clearOption() {
 
           <n-popover trigger="hover" :disabled="!caseMeta.label && !caseMeta.description">
             <template #trigger>
-              <n-button @click="revealCase(caseMeta.name)" text> {{ caseMeta.name }} </n-button>
+              <n-button @click="revealCase(caseMeta.name)" text>
+                {{ caseLabels[caseMeta.name] ?? caseMeta.name }}
+              </n-button>
             </template>
 
             <locale-text :text="caseMeta.label"></locale-text>

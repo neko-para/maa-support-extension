@@ -137,6 +137,8 @@ export default {
   'maa.task.config.rename-placeholder': 'Enter configuration name',
   'maa.task.config.preset-empty': 'No presets available',
   'maa.task.config.broken-files': 'Skipped unreadable task configuration files: {0}',
+  'maa.task.config.switch-on': 'On',
+  'maa.task.config.switch-off': 'Off',
   'maa.task.config.show-description': 'Show description',
   'maa.task.config.reset-option': 'Reset to default',
   'maa.task.config.option-source.global': 'Global',

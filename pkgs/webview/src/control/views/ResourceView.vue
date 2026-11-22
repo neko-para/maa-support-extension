@@ -3,6 +3,7 @@ import { NCard, NSelect } from 'naive-ui'
 import type { SelectMixedOption } from 'naive-ui/es/select/src/interface'
 import { computed } from 'vue'
 
+import { useLabelMap } from '../../components/task/useCaseLabels'
 import { t } from '../../utils/locale'
 import { ipc } from '../ipc'
 import { hostState, interfaceJson } from '../state'
@@ -20,11 +21,15 @@ const filteredResource = computed(() => {
   })
 })
 
+const resourceLabels = useLabelMap(() =>
+  (interfaceJson.value?.resource ?? []).map(info => ({ id: info.name, label: info.label }))
+)
+
 const resourceOptions = computed(() => {
   return filteredResource.value.map((info, index) => {
     return {
       value: index,
-      label: info.name
+      label: resourceLabels.value[info.name] || info.name
     } satisfies SelectMixedOption
   })
 })

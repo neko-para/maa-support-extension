@@ -40,6 +40,7 @@ Task 协议（`src/webview/task.ts`）定义任务配置面板：
 - `TaskConfigSummary` — `{ id, name, order, count }` 配置摘要，按 `order` 升序下发
 - `TaskHostState` — 复用 `interfaceConfigJson`（激活配置任务的镜像）供兼容过滤与选项渲染；另有 `taskConfigs`、`activeTaskConfig`、`taskConfigErrors`（被跳过的坏文件名）
 - `TaskActionResult` — 所有会失败的写操作（配置新建/重命名/复制/删除/排序/切换、任务增删/清空/排序/选项编辑、应用预设）均以 request-response 返回 `{ ok: true } | { ok: false; error: string }`
+- `translate` — `$locale` 键解析：语言包未加载或键缺失时返回空串（Task 面板据此回退 PI 规定的 `name`）
 - `resolveIcon` — Task 面板专用：host 把 interface 中相对路径的 icon 解析为 data URL（也接受 `http(s)://` / `data:`）
 - `runTask` — 只运行指定 key 的任务一次：host 用该任务单独构建 runtime 并启动实例，返回 `TaskActionResult`
 - `resolveDescription` — Task 面板专用：按 PI 协议解析 description 的 `$locale`、相对文件路径或 `http(s)` URL，返回 `{ content, basePath }`；前端用 Markdown 渲染、净化并按 `basePath` 解析图片

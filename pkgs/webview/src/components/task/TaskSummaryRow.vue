@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, toRef } from 'vue'
 
 import type { TaskConfig } from '@nekosu/maa-pipeline-manager/logic'
 
-import { summarizeTask } from '../../utils/task'
 import TaskIcon from './TaskIcon.vue'
 import { useTaskContext } from './context'
+import { useTaskSummary } from './useTaskSummary'
 import { useTranslatedText } from './useTranslatedText'
 
 const props = defineProps<{
@@ -13,17 +13,15 @@ const props = defineProps<{
   showSummary: boolean
 }>()
 
-const { ctrlRtBase, interfaceJson, resRt } = useTaskContext()
+const { interfaceJson } = useTaskContext()
 const taskMeta = computed(() => {
   return interfaceJson.value.task?.find(info => info.name === props.task.name)
 })
 const label = useTranslatedText(() => taskMeta.value?.label)
-const summary = computed(() => {
-  if (!props.showSummary) {
-    return []
-  }
-  return summarizeTask(props.task, interfaceJson.value, ctrlRtBase.value, resRt.value.rt)
-})
+const summary = useTaskSummary(
+  toRef(props, 'task'),
+  computed(() => props.showSummary)
+)
 </script>
 
 <template>
@@ -31,8 +29,12 @@ const summary = computed(() => {
     <task-icon v-if="taskMeta?.icon" :icon="taskMeta.icon" size="small"></task-icon>
     <div class="task-summary-main">
       <div class="task-summary-name">{{ label || task.name }}</div>
-      <div v-if="summary.length > 0" class="task-summary-options">
-        {{ summary.map(item => `${item.name}: ${item.value}`).join(' · ') }}
+      <div
+        v-if="summary.length > 0"
+        class="task-summary-options"
+        :title="summary.map(item => `${item.label}: ${item.value}`).join(' · ')"
+      >
+        {{ summary.map(item => `${item.label}: ${item.value}`).join(' · ') }}
       </div>
     </div>
   </div>

@@ -18,6 +18,19 @@ export type TaskSummaryItem = {
   value: string
 }
 
+/** 摘要明细：保留原始 label（可能是 $locale key），供上层异步翻译 */
+export type TaskOptionSummary = {
+  option: string
+  optionLabel?: string
+  kind: 'select' | 'switch' | 'checkbox' | 'input'
+  value: string
+  valueLabel?: string
+  /** switch 的取值名，用于回退「开/关」本地化 */
+  valueName?: string
+  checkbox?: { name: string; label?: string }[]
+  inputs?: { name: string; label?: string; value: string }[]
+}
+
 export function findTaskMeta(interfaceJson: Interface | undefined, name: string): Task | undefined {
   return interfaceJson?.task?.find(info => info.name === name)
 }
@@ -85,6 +98,77 @@ export function buildTaskOptions(
   }
   const options = buildOption(interfaceJson, task, ctrlRtBase, resRt)
   return typeof options === 'string' ? [] : options
+}
+
+function summarizeOptionValue(
+  task: TaskConfig,
+  opt: OptionTrace,
+  interfaceJson: Interface
+): TaskOptionSummary | null {
+  const meta = interfaceJson.option?.[opt.name]
+  if (!meta) {
+    return null
+  }
+  if (meta.type === 'checkbox') {
+    const values = resolveCheckbox(task, opt.name, meta as CheckboxOption) ?? []
+    return values.length > 0
+      ? {
+          option: opt.name,
+          optionLabel: meta.label,
+          kind: 'checkbox',
+          value: values.map(value => value.name).join(', '),
+          checkbox: values.map(value => ({ name: value.name, label: value.label }))
+        }
+      : null
+  }
+  if (meta.type === 'input') {
+    const values = resolveOptionConfig(task, opt.name, 'input') ?? {}
+    const entries = Object.entries(values)
+    return entries.length > 0
+      ? {
+          option: opt.name,
+          optionLabel: meta.label,
+          kind: 'input' as const,
+          value: entries.map(([key, value]) => `${key}=${value}`).join(', '),
+          inputs: entries.map(([key, value]) => ({
+            name: key,
+            label: meta.inputs?.find(item => item.name === key)?.label,
+            value
+          }))
+        }
+      : null
+  }
+  const effective = resolveSelect(task, opt.name, meta)
+  return effective
+    ? {
+        option: opt.name,
+        optionLabel: meta.label,
+        kind: meta.type === 'switch' ? ('switch' as const) : ('select' as const),
+        value: effective.name,
+        valueLabel: effective.label,
+        valueName: effective.name
+      }
+    : null
+}
+
+export function summarizeTaskOptions(
+  task: TaskConfig,
+  interfaceJson: Interface | undefined,
+  ctrlRtBase: ControllerRuntimeBase | null | undefined,
+  resRt: ResourceRuntime | undefined
+): TaskOptionSummary[] {
+  if (!interfaceJson) {
+    return []
+  }
+  const options = buildTaskOptions(task, interfaceJson, ctrlRtBase, resRt)
+  const result: TaskOptionSummary[] = []
+  for (const opt of options) {
+    const item = summarizeOptionValue(task, opt, interfaceJson)
+    if (item) {
+      result.push(item)
+    }
+  }
+  return result
 }
 
 export function summarizeTask(

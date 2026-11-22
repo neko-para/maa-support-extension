@@ -17,7 +17,8 @@ watch(
   () => props.text,
   async val => {
     realText.value = val
-    realText.value = await translate(val)
+    const resolved = await translate(val)
+    realText.value = resolved.startsWith('$') ? '' : resolved
   },
   {
     immediate: true

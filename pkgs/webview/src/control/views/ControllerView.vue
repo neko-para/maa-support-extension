@@ -16,6 +16,7 @@ import { computed, ref } from 'vue'
 
 import Tooltip from '../../components/AppTooltip.vue'
 import JsonCode from '../../components/JsonCode.vue'
+import { useLabelMap } from '../../components/task/useCaseLabels'
 import { t } from '../../utils/locale'
 import { ipc } from '../ipc'
 import { hostState, interfaceJson } from '../state'
@@ -23,12 +24,16 @@ import { makeBrief } from '../utils'
 
 const showAdbConfig = ref(false)
 
+const controllerLabels = useLabelMap(() =>
+  (interfaceJson.value?.controller ?? []).map(info => ({ id: info.name, label: info.label }))
+)
+
 const controllerOptions = computed(() => {
   return (interfaceJson.value?.controller ?? [])
     .map((info, index) => {
       return {
         value: index,
-        label: info.name
+        label: controllerLabels.value[info.name] || info.name
       } satisfies SelectMixedOption
     })
     .concat({

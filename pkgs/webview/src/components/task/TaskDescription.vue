@@ -57,13 +57,18 @@ watch(
     }
     try {
       let content = text.startsWith('$') ? await translate(text) : text
+      if (content.startsWith('$')) {
+        // 语言包里没有这个键，按「无 description」处理，不再回显原始 key
+        return
+      }
       let basePath: string | undefined
       if (resolveDescription) {
         const resolved = await resolveDescription(content)
         content = resolved.content
         basePath = resolved.basePath
       }
-      html.value = await resolveImages(render(content), basePath)
+      const rendered = await resolveImages(render(content), basePath)
+      html.value = rendered
     } catch {
       html.value = render(text)
     }

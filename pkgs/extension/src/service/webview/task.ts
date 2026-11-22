@@ -372,18 +372,22 @@ class WebviewTaskConfigPanel extends WebviewPanelProvider<TaskHostToWeb, TaskWeb
     return { content: translated, basePath: root }
   }
 
+  /**
+   * `$` 开头的国际化键；语言包没加载或键缺失时返回空串，
+   * 让 UI 回退到 PI 协议规定的 name（label 未设置/未命中时显示 name）。
+   */
   private translate(key: string) {
     if (!key.startsWith('$')) {
       return key
     }
     const bundle = interfaceService.interfaceBundle
     if (!bundle) {
-      return key
+      return ''
     }
     const preferredLocale = interfaceService.interfaceConfigJson.__locale
     const preferredIndex = bundle.langBundle.queryName(preferredLocale)
     const result = bundle.langBundle.queryKey(key.slice(1))
-    return result?.[preferredIndex]?.value ?? key
+    return result?.[preferredIndex]?.value ?? ''
   }
 
   get state(): TaskHostState {

@@ -20,8 +20,11 @@ const props = withDefaults(
   { depth: 0 }
 )
 
-const { send } = useTaskContext()
+const { interfaceJson, send } = useTaskContext()
 const label = useTranslatedText(() => props.optMeta.label)
+const originLabel = useTranslatedText(() =>
+  props.opt.from === 'option' ? interfaceJson.value.option?.[props.opt.origin]?.label : ''
+)
 
 const displayName = computed(() => label.value || props.opt.name)
 const showSource = computed(() => props.opt.from === 'option')
@@ -34,7 +37,7 @@ const sourceText = computed(() => {
     case 'resource':
       return t('maa.task.config.option-source.resource', props.opt.origin)
     case 'option':
-      return t('maa.task.config.option-source.option', props.opt.origin)
+      return t('maa.task.config.option-source.option', originLabel.value || props.opt.origin)
     case 'preset':
       return t('maa.task.config.option-source.preset', props.opt.origin)
     default:
@@ -113,7 +116,9 @@ function revealSource() {
 .task-option-title {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
   min-height: 22px;
 }
 
@@ -124,8 +129,12 @@ function revealSource() {
 }
 
 .task-option-name {
+  max-width: 100%;
   font-size: 12px;
   font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .task-option-source {

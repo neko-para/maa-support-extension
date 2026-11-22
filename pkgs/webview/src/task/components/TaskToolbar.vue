@@ -11,6 +11,7 @@ import { computed } from 'vue'
 import type { TaskActionResult } from '@nekosu/maa-types'
 
 import Tooltip from '../../components/AppTooltip.vue'
+import { useLabelMap } from '../../components/task/useCaseLabels'
 import { t } from '../../utils/locale'
 import { buildTaskOptions } from '../../utils/task'
 import { ipc } from '../ipc'
@@ -42,11 +43,15 @@ const presets = computed(() => {
   return interfaceJson.value.preset ?? []
 })
 
+const presetLabels = useLabelMap(() =>
+  presets.value.map(info => ({ id: info.name, label: info.label }))
+)
+
 const presetOptions = computed<SelectMixedOption[]>(() => {
   return presets.value.map(info => {
     return {
       value: info.name,
-      label: info.name
+      label: presetLabels.value[info.name] || info.name
     }
   })
 })

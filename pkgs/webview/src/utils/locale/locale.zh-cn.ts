@@ -131,6 +131,8 @@ export default {
   'maa.task.config.rename-placeholder': '输入配置名称',
   'maa.task.config.preset-empty': '无可用预设',
   'maa.task.config.broken-files': '以下任务配置文件无法解析，已跳过: {0}',
+  'maa.task.config.switch-on': '开',
+  'maa.task.config.switch-off': '关',
   'maa.task.config.show-description': '查看说明',
   'maa.task.config.reset-option': '恢复默认',
   'maa.task.config.option-source.global': '全局',

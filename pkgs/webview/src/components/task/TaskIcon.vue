@@ -22,7 +22,7 @@ watch(
       return
     }
     const value = icon.startsWith('$') ? await translate(icon) : icon
-    if (!value) {
+    if (!value || value.startsWith('$')) {
       return
     }
     if (/^data:/i.test(value)) {

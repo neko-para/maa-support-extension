@@ -15,6 +15,7 @@ import TaskDescriptionPopover from './TaskDescriptionPopover.vue'
 import TaskIcon from './TaskIcon.vue'
 import TaskOptionHeader from './TaskOptionHeader.vue'
 import { useTaskContext } from './context'
+import { useCaseLabels } from './useCaseLabels'
 
 const props = withDefaults(
   defineProps<{
@@ -27,6 +28,7 @@ const props = withDefaults(
 )
 
 const { send } = useTaskContext()
+const caseLabels = useCaseLabels(() => props.optMeta)
 
 const optValue = computed(() => {
   return resolveOptionConfig(props.task, props.opt.name, 'select')
@@ -34,6 +36,11 @@ const optValue = computed(() => {
 
 const defaultValue = computed(() => {
   return props.optMeta.default_case ?? props.optMeta.cases?.[0]?.name
+})
+
+const defaultLabel = computed(() => {
+  const name = defaultValue.value
+  return name ? (caseLabels.value[name] ?? name) : ''
 })
 
 const effectiveCase = computed(() => {
@@ -75,7 +82,7 @@ function clearOption() {
         :options="
           optMeta.cases?.map(cs => ({
             value: cs.name,
-            label: cs.name
+            label: caseLabels[cs.name] ?? cs.name
           })) ?? []
         "
         :value="optValue ?? null"
@@ -84,7 +91,7 @@ function clearOption() {
             configTask(value)
           }
         "
-        :placeholder="optValue !== undefined ? '' : defaultValue"
+        :placeholder="optValue !== undefined ? '' : defaultLabel"
         size="small"
       ></n-select>
       <n-button

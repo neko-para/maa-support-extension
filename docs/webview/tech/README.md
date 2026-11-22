@@ -133,6 +133,9 @@ src/
         ├── TaskIcon.vue      # 任务/选项 icon（URL、data URL 或经 host 解析的本地资源）
         ├── TaskDescription.vue # PI description：$locale / 文件 / URL + Markdown 渲染与净化
         ├── TaskDescriptionPopover.vue # 信息按钮按需查看说明（长内容可滚动）
+        ├── labelCache.ts     # label 翻译缓存（按语言包版本失效；缺失返回空串交给调用方回退 name）
+        ├── useCaseLabels.ts  # useLabelMap（任意 id→label 列表）与 useCaseLabels（option case）
+        ├── useTaskSummary.ts # 任务选项摘要（翻译 + 取值格式化）
         ├── useTranslatedText.ts # label 的 $locale 解析
         └── LocaleText.vue
 

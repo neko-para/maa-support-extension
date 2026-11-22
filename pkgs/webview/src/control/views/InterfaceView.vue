@@ -38,15 +38,7 @@ function revealInterface() {
 
 <template>
   <n-card :title="t('maa.control.interface.interface')" size="small">
-    <n-flex vertical>
-      <n-select
-        :options="interfaceOptions"
-        :value="hostState.activeInterface"
-        :disabled="hostState.refreshingInterface"
-        @update:value="switchInterface"
-        :placeholder="t('maa.control.interface.select-interface')"
-        size="small"
-      ></n-select>
+    <template #header-extra>
       <n-flex>
         <Tooltip trigger="hover">
           <template #trigger>
@@ -70,6 +62,14 @@ function revealInterface() {
           {{ t('maa.control.tooltip.scan-interface') }}
         </Tooltip>
       </n-flex>
-    </n-flex>
+    </template>
+    <n-select
+      :options="interfaceOptions"
+      :value="hostState.activeInterface"
+      :disabled="hostState.refreshingInterface"
+      @update:value="switchInterface"
+      :placeholder="t('maa.control.interface.select-interface')"
+      size="small"
+    ></n-select>
   </n-card>
 </template>

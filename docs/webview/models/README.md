@@ -25,7 +25,7 @@
 - **Eval**: MAA 表达式求值
 - **Toolkit**: 快捷工具跳转，以及管理员模式、调试模式、识别绘图落盘开关和全局快捷键目标激活；调试模式决定运行详情能否查询每次识别使用的 Raw 原图；识别绘图开关仅将带标注的 Draw 图保存到磁盘，并提示可能产生大量文件
 
-控制面板按 Toolkit → Interface → Controller → Resource → Task（含「执行」「编辑」）→ Eval 的顺序展示；任务配置面板只有一个入口（任务卡「编辑」/命令 `maa.open-task-config`），配置区只保留「查看 interface」「扫描」；先选择 Controller，再选择受其约束的 Resource。
+控制面板按 Toolkit → Interface → Controller → Resource → Task（含「执行」「编辑」）→ Eval 的顺序展示；任务配置面板只有一个入口（任务卡「编辑」/命令 `maa.open-task-config`），配置区只保留 interface 下拉，「查看 interface」「扫描」移到卡片右上（与 ADB 卡片一致）；先选择 Controller，再选择受其约束的 Resource。
 
 控制器配置完整性检查会向 pipeline manager 显式注入一份浏览器占位常量表。该表只用于判断 runtime 能否构建，不参与启动；真正执行时由 extension host 使用 MaaFramework 原生常量重新构建 runtime。常量表完整枚举当前依赖的 Win32/Gamepad/Linux 常量，使依赖新增时由类型检查暴露，不修改 `globalThis.maa`。
 

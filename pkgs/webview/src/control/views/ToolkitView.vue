@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NButton, NCard, NFlex, NText } from 'naive-ui'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import type { ToolkitJumpTarget } from '@nekosu/maa-types'
 
@@ -11,10 +11,11 @@ import { hostState } from '../state'
 
 const loading = ref<string | null>(null)
 
-const jumpTargets: {
+const allTargets: {
   label: () => string
   target: ToolkitJumpTarget
   tooltip: () => string
+  when?: () => boolean
 }[] = [
   {
     label: () => t('maa.control.toolkit.open-ext-log'),
@@ -30,8 +31,16 @@ const jumpTargets: {
     label: () => t('maa.control.toolkit.switch-maa-version'),
     target: 'switch-maa-ver',
     tooltip: () => t('maa.control.tooltip.switch-maa-version')
+  },
+  {
+    label: () => t('maa.control.toolkit.task-config'),
+    target: 'task-config',
+    tooltip: () => t('maa.control.tooltip.edit-task-config'),
+    when: () => !hostState.value.isMAA
   }
 ]
+
+const jumpTargets = computed(() => allTargets.filter(info => !info.when || info.when()))
 
 async function jump(target: ToolkitJumpTarget) {
   loading.value = target

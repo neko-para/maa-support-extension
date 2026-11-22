@@ -12,7 +12,7 @@
 - `@mse/extension` — 插件 host 端创建和管理 webview 实例
 - 终端用户 — 通过 VSCode 界面交互
 
-## 三个独立应用
+## 四个独立应用
 
 ### 1. Control Panel（控制面板）
 
@@ -20,12 +20,12 @@
 
 - **Controller 配置**: ADB/Win32/PlayCover/Gamepad/Linux 的参数设置；Linux 的截图/输入方式由 interface 元数据的 `linux.screencap` / `linux.input` 决定（Wlr/UInput/Libei/PipeWire），面板据此展示 gamescope 实例扫描与选择、Wayland socket 路径及其合成器扫描与选择、uinput 尺寸等条件字段，并在 `pipewire_source=Portal` 时提示暂不支持
 - **Resource 选择**: 切换活动的 resource bundle
-- **Task 管理**: 添加/删除/配置任务选项
-- **Launch**: 启动任务执行
+- **Task 管理**: 只读任务摘要（任务名 + 选项摘要，卡片内独立滚动，可切换「仅标题 / 显示摘要」）+ 激活配置下拉切换 +「执行」（原 Launch 开始按钮迁入）与「编辑」入口；任务增删、排序与选项编辑在独立的「任务配置」面板完成
+- **Launch**: 启动任务执行（「执行」按钮位于 Task 卡片头部）
 - **Eval**: MAA 表达式求值
 - **Toolkit**: 快捷工具跳转，以及管理员模式、调试模式、识别绘图落盘开关和全局快捷键目标激活；调试模式决定运行详情能否查询每次识别使用的 Raw 原图；识别绘图开关仅将带标注的 Draw 图保存到磁盘，并提示可能产生大量文件
 
-控制面板按 Toolkit → Interface → Controller → Resource → Task → Launch/Eval 的顺序展示；先选择 Controller，再选择受其约束的 Resource。
+控制面板按 Toolkit → Interface → Controller → Resource → Task（含「执行」「编辑」）→ Eval 的顺序展示；先选择 Controller，再选择受其约束的 Resource。
 
 控制器配置完整性检查会向 pipeline manager 显式注入一份浏览器占位常量表。该表只用于判断 runtime 能否构建，不参与启动；真正执行时由 extension host 使用 MaaFramework 原生常量重新构建 runtime。常量表完整枚举当前依赖的 Win32/Gamepad/Linux 常量，使依赖新增时由类型检查暴露，不修改 `globalThis.maa`。
 
@@ -81,6 +81,18 @@
 - **实时事件流**: 识别/动作事件的实时推送
 - **详情查询**: 识别和动作详情（含缓存图像）
 
+### 4. Task Config Panel（任务配置面板）
+
+按需打开的独立编辑器标签页（单例），承担任务的多配置管理与全部编辑操作：
+
+- **配置标签栏**: 顶部多配置 tab，支持新建（自动创建「配置 N」并切换，双击或右键重命名）、右键复制（深拷贝任务并重新生成 `__key`）、删除（二次确认；最后一个配置不可删除）、拖拽排序；tab 过多时收进「⋯」溢出下拉
+- **任务工具条**: 纯图标按钮的紧凑工具条（添加任务、全部展开/收起、清空、预设，均有 tooltip）：添加任务打开搜索式多选对话框，对话框内另外提供「全部添加」（追加全部兼容任务，按任务名去重，二次确认）；清空与预设均二次确认；右侧显示当前任务数
+- **任务列表**: 折叠卡片显示任务名与选项摘要，展开后复用现有任务选项编辑器（下拉 / 复选 / 输入 / 开关）；任务与选项的 label 按当前语言展示；description 默认不占卡片布局，通过信息按钮按需打开滚动浮层阅读，内容按 PI 协议支持 `$locale`、文件路径、URL、直接文本并按 Markdown（含 HTML）渲染与净化，图片路径会按说明文件的基准目录解析；icon 按 interface/resource 目录解析为 data URL；选项按来源缩进显示依赖关系；支持拖拽排序与单任务删除；没有选项的任务不显示折叠箭头；任务卡悬停时显示「单次运行」图标（右键菜单同样提供该操作），只执行该任务一次，不改变配置内容，不兼容当前 controller/resource 的任务禁用该操作
+- **空状态**: 无任务时展示预设选择与「添加任务」入口
+- **数据**: 一个配置一个 `config/mse-<id>.json`（`version/name/order/task`）；`config/maa_pi_config.json` 的 `task` 只镜像激活配置
+- **UI 态**: 展开/收起等状态只存在 webview 本地存储，不写入项目配置
+- **MAA 模式**: 不适用；打开命令被拒绝并提示在 MAA GUI 配置任务
+
 ## 共享能力
 
 ### IPC 通信
@@ -114,7 +126,7 @@ Webview 使用独立的响应式 locale 系统：
 
 ### Tooltip
 
-三个应用的悬停提示统一走 `components/AppTooltip.vue`（`maa.webviewTooltipDisabled` 可整体关闭）：
+四个应用的悬停提示统一走 `components/AppTooltip.vue`（`maa.webviewTooltipDisabled` 可整体关闭）：
 
 - **显示时机**: 指针在触发元素内**停住** 500ms 才显示；指针继续移动会重新计时，扫过按钮不会闪出提示。抖动小于 3px 不算移动，避免手抖永远等不到提示。可用 `delay` 属性按需调整停顿时长
 - **宽度**: 上限跟随面板宽度（约面板的 3/4，封顶 320px），长文案换行而不是把宽度顶满面板

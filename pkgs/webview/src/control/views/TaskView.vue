@@ -1,142 +1,73 @@
 <script setup lang="ts">
-import { NButton, NCard, NFlex, NPopselect } from 'naive-ui'
+import { NButton, NCard, NFlex, NPopselect, NSelect, NTag, useDialog } from 'naive-ui'
 import type { SelectMixedOption } from 'naive-ui/es/select/src/interface'
 import { computed, ref } from 'vue'
 
-import type { NativeSelectOption } from '@nekosu/maa-types'
-
 import Tooltip from '../../components/AppTooltip.vue'
+import TaskSummaryRow from '../../components/task/TaskSummaryRow.vue'
 import { t } from '../../utils/locale'
-import TaskCard from '../components/TaskCard.vue'
 import { ipc } from '../ipc'
-import { hostState, interfaceJson } from '../state'
-import { makeBrief } from '../utils'
+import { canLaunch, hostState, interfaceJson } from '../state'
 
-const selecting = ref(false)
+const dialog = useDialog()
+const showSummary = ref(true)
 
-const allPresets = computed(() => {
-  return interfaceJson.value.preset ?? []
+const tasks = computed(() => hostState.value.interfaceConfigJson?.task ?? [])
+
+const taskConfigOptions = computed<SelectMixedOption[]>(() => {
+  return (hostState.value.taskConfigs ?? []).map(info => {
+    return {
+      value: info.id,
+      label: `${info.name} (${info.count})`
+    }
+  })
 })
 
-const presetOptions = computed(() => {
-  return allPresets.value.map(info => {
+const activeTaskConfig = computed(() => hostState.value.activeTaskConfig ?? null)
+
+const presets = computed(() => interfaceJson.value.preset ?? [])
+
+const presetOptions = computed<SelectMixedOption[]>(() => {
+  return presets.value.map(info => {
     return {
       value: info.name,
       label: info.name
-    } satisfies SelectMixedOption
-  })
-})
-
-function usePreset(preset: string) {
-  ipc.send({
-    command: 'usePreset',
-    preset
-  })
-}
-
-async function nativeUsePreset() {
-  selecting.value = true
-
-  const options = await Promise.all(
-    allPresets.value.map(async info => {
-      const label = info.label
-        ? await ipc.call({
-            command: 'translate',
-            key: info.label
-          })
-        : ''
-      const desc = info.description
-        ? await ipc.call({
-            command: 'translate',
-            key: info.description
-          })
-        : ''
-      return {
-        value: info.name,
-        title: info.name,
-        desc: `${info.task?.length} tasks`,
-        subtitle: `${label}\n${desc}`
-      } satisfies NativeSelectOption
-    })
-  )
-
-  const choice = (await ipc.call({
-    command: 'showSelect',
-    options
-  })) as string | null
-  if (typeof choice === 'string') {
-    usePreset(choice)
-  }
-  selecting.value = false
-}
-
-const allTasks = computed(() => {
-  const currCtrl = hostState.value.interfaceConfigJson?.controller ?? ''
-
-  return (interfaceJson.value?.task ?? []).filter(info => {
-    if (info.controller && currCtrl !== '$fixed' && !info.controller.includes(currCtrl)) {
-      return false
     }
-    if (
-      info.resource &&
-      !info.resource.includes(hostState.value.interfaceConfigJson?.resource ?? '')
-    ) {
-      return false
-    }
-    return true
   })
 })
 
-const taskOptions = computed(() => {
-  return allTasks.value.map(info => {
-    return {
-      value: info.name,
-      label: makeBrief(info.name)
-    } satisfies SelectMixedOption
-  })
-})
-
-function addTask(task: string) {
+function launch() {
   ipc.send({
-    command: 'addTask',
-    task
+    command: 'launch'
   })
 }
 
-async function nativeSelectTask() {
-  selecting.value = true
+function openTaskConfig() {
+  ipc.send({
+    command: 'openTaskConfig'
+  })
+}
 
-  const options = await Promise.all(
-    allTasks.value.map(async info => {
-      const label = info.label
-        ? await ipc.call({
-            command: 'translate',
-            key: info.label
-          })
-        : ''
-      const desc = info.description
-        ? await ipc.call({
-            command: 'translate',
-            key: info.description
-          })
-        : ''
-      return {
-        value: info.name,
-        title: info.name,
-        desc: info.entry,
-        subtitle: `${label}\n${desc}`
-      } satisfies NativeSelectOption
-    })
-  )
+function switchTaskConfig(id: string) {
+  ipc.send({
+    command: 'selectTaskConfig',
+    id
+  })
+}
 
-  const choice = (await ipc.call({
-    command: 'showSelect',
-    options
-  })) as string | null
-  if (typeof choice === 'string') {
-    addTask(choice)
-  }
-  selecting.value = false
+function applyPreset(preset: string) {
+  dialog.warning({
+    title: t('maa.task.config.confirm-preset-title'),
+    content: t('maa.task.config.confirm-preset', preset),
+    positiveText: t('maa.task.config.confirm'),
+    negativeText: t('maa.task.config.cancel'),
+    onPositiveClick: () => {
+      ipc.send({
+        command: 'usePreset',
+        preset
+      })
+    }
+  })
 }
 </script>
 
@@ -144,59 +75,82 @@ async function nativeSelectTask() {
   <n-card :title="t('maa.control.task.task')" size="small">
     <template #header-extra>
       <n-flex>
-        <n-popselect
-          :disabled="selecting"
-          trigger="hover"
-          :options="presetOptions"
-          @update:value="usePreset"
-          size="small"
-          scrollable
-        >
-          <Tooltip trigger="hover">
-            <template #trigger>
-              <n-button
-                :loading="selecting"
-                :disabled="selecting"
-                size="small"
-                @click="nativeUsePreset"
-              >
-                {{ t('maa.control.task.use-preset') }}
-              </n-button>
-            </template>
-            {{ t('maa.control.tooltip.use-preset') }}
-          </Tooltip>
-        </n-popselect>
-        <n-popselect
-          :disabled="selecting"
-          trigger="hover"
-          :options="taskOptions"
-          @update:value="addTask"
-          size="small"
-          scrollable
-        >
-          <Tooltip trigger="hover">
-            <template #trigger>
-              <n-button
-                :loading="selecting"
-                :disabled="selecting"
-                size="small"
-                @click="nativeSelectTask"
-              >
-                {{ t('maa.control.task.add-task') }}
-              </n-button>
-            </template>
-            {{ t('maa.control.tooltip.add-task') }}
-          </Tooltip>
-        </n-popselect>
+        <Tooltip trigger="hover">
+          <template #trigger>
+            <n-button :disabled="!canLaunch" size="small" type="primary" @click="launch">
+              {{ t('maa.control.task.launch') }}
+            </n-button>
+          </template>
+          {{ t('maa.control.tooltip.task-launch') }}
+        </Tooltip>
+        <Tooltip trigger="hover">
+          <template #trigger>
+            <n-button size="small" @click="openTaskConfig">
+              {{ t('maa.control.task.edit') }}
+            </n-button>
+          </template>
+          {{ t('maa.control.tooltip.edit-task-config') }}
+        </Tooltip>
       </n-flex>
     </template>
 
     <n-flex vertical>
-      <task-card
-        v-for="task in hostState.interfaceConfigJson?.task ?? []"
-        :key="task.__key"
-        :task="task"
-      ></task-card>
+      <n-flex align="center" :wrap="false">
+        <n-select
+          :options="taskConfigOptions"
+          :value="activeTaskConfig"
+          size="small"
+          @update:value="switchTaskConfig"
+        ></n-select>
+        <n-tag size="small" :bordered="false">
+          {{ t('maa.control.task.count', String(tasks.length)) }}
+        </n-tag>
+      </n-flex>
+
+      <div v-if="tasks.length > 0" class="task-list">
+        <task-summary-row
+          v-for="task in tasks"
+          :key="task.__key"
+          :task="task"
+          :show-summary="showSummary"
+        ></task-summary-row>
+      </div>
+      <div v-else class="task-empty">
+        <span>{{ t('maa.control.task.empty') }}</span>
+        <n-button text @click="openTaskConfig">{{ t('maa.control.task.go-config') }}</n-button>
+      </div>
+
+      <n-flex justify="space-between" align="center">
+        <n-button size="small" text @click="showSummary = !showSummary">
+          {{ showSummary ? t('maa.control.task.only-titles') : t('maa.control.task.show-summary') }}
+        </n-button>
+        <n-popselect
+          :options="presetOptions"
+          size="small"
+          scrollable
+          :disabled="presets.length === 0"
+          @update:value="applyPreset"
+        >
+          <n-button size="small" :disabled="presets.length === 0">
+            {{ t('maa.control.task.use-preset') }}
+          </n-button>
+        </n-popselect>
+      </n-flex>
     </n-flex>
   </n-card>
 </template>
+
+<style scoped>
+.task-list {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--vscode-editorWidget-border);
+}
+
+.task-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  opacity: 0.8;
+}
+</style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NButton, NFlex, NInput, NPopover } from 'naive-ui'
+import { NButton, NInput, NPopover } from 'naive-ui'
 import { computed, ref } from 'vue'
 
 import {
@@ -9,8 +9,13 @@ import {
   type TaskConfig
 } from '@nekosu/maa-pipeline-manager/logic'
 
-import { ipc } from '../ipc'
+import { t } from '../../utils/locale'
 import LocaleText from './LocaleText.vue'
+import TaskDescriptionPopover from './TaskDescriptionPopover.vue'
+import { useTaskContext } from './context'
+import { useTranslatedText } from './useTranslatedText'
+
+const { send } = useTaskContext()
 
 const props = defineProps<{
   taskKey: string
@@ -19,6 +24,8 @@ const props = defineProps<{
   item: InputItem
   fullConfig?: InputConfig
 }>()
+
+const label = useTranslatedText(() => props.item.label)
 
 const optValue = computed(() => {
   return props.fullConfig?.[props.item.name]
@@ -57,7 +64,7 @@ const inputValue = computed<string | null>({
     cache.value = v
     timer = setTimeout(() => {
       timer = null
-      ipc.send({
+      send({
         command: 'configTask',
         key: props.taskKey,
         option: props.opt.name,
@@ -85,7 +92,7 @@ function clearOption() {
     ...(props.fullConfig ?? {})
   }
   delete cfg[props.item.name]
-  ipc.send({
+  send({
     command: 'configTask',
     key: props.taskKey,
     option: props.opt.name,
@@ -94,7 +101,7 @@ function clearOption() {
 }
 
 function revealInput(name: string) {
-  ipc.send({
+  send({
     command: 'revealInterface',
     dest: {
       type: 'input',
@@ -124,23 +131,88 @@ const status = computed<undefined | 'error'>(() => {
 </script>
 
 <template>
-  <n-flex>
-    <n-popover trigger="hover" :disabled="!item.label && !item.description">
-      <template #trigger>
-        <n-button @click="revealInput(item.name)" text> {{ item.name }} </n-button>
-      </template>
+  <div class="task-input-item">
+    <div class="task-input-label">
+      <n-popover trigger="hover" :disabled="!item.label && !item.description">
+        <template #trigger>
+          <n-button text class="task-input-name" @click="revealInput(item.name)">
+            {{ label || item.name }}
+          </n-button>
+        </template>
 
-      <locale-text :text="item.label"></locale-text>
-      <locale-text :text="item.description"></locale-text>
-    </n-popover>
-  </n-flex>
-  <n-flex :wrap="false">
+        <div class="task-input-popover">
+          <div class="task-input-raw-name">{{ item.name }}</div>
+          <locale-text :text="item.label"></locale-text>
+          <locale-text :text="item.description"></locale-text>
+        </div>
+      </n-popover>
+      <task-description-popover
+        v-if="item.description"
+        :text="item.description"
+        :title="label || item.name"
+      ></task-description-popover>
+    </div>
     <n-input
       v-model:value="inputValue"
       :placeholder="optValue !== undefined ? '' : defaultValue"
       :status="status"
       size="small"
+      class="task-input-control"
     ></n-input>
-    <n-button :disabled="optValue === undefined" @click="clearOption" text> Reset </n-button>
-  </n-flex>
+    <n-button
+      v-if="optValue !== undefined"
+      text
+      class="task-option-reset"
+      :title="t('maa.task.config.reset-option')"
+      @click="clearOption"
+    >
+      ↺
+    </n-button>
+  </div>
 </template>
+
+<style scoped>
+.task-input-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+}
+
+.task-input-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 96px;
+  max-width: 180px;
+}
+
+.task-input-name {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.task-input-control {
+  flex: 1;
+  min-width: 140px;
+  max-width: 360px;
+}
+
+.task-option-reset {
+  color: var(--vscode-descriptionForeground, gray);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.task-input-popover {
+  max-width: 360px;
+  font-size: 12px;
+}
+
+.task-input-raw-name {
+  margin-bottom: 4px;
+  color: var(--vscode-descriptionForeground, gray);
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 11px;
+}
+</style>

@@ -2,8 +2,6 @@ import { computed, shallowRef } from 'vue'
 
 import {
   type ControllerRuntime,
-  type ControllerRuntimeBase,
-  type ControllerRuntimeConstants,
   type Interface,
   type ResourceRuntime,
   buildControllerRuntime,
@@ -11,67 +9,13 @@ import {
 } from '@nekosu/maa-pipeline-manager/logic'
 import type { ControlHostState } from '@nekosu/maa-types'
 
+import { buildControllerRuntimeBase, controllerRuntimeConstants } from '../utils/runtime'
+
 export const hostState = shallowRef<ControlHostState>({})
 export const interfaceJson = shallowRef<Interface>({})
 
-// The control panel only checks whether a runtime can be built. The extension host rebuilds it
-// with native constants before launch, so these values must be complete but need not be native.
-const validationPlaceholder = '0' as maa.Uint64
-
-const controllerRuntimeConstants = {
-  Win32ScreencapMethod: {
-    GDI: validationPlaceholder,
-    FramePool: validationPlaceholder,
-    DXGI_DesktopDup: validationPlaceholder,
-    DXGI_DesktopDup_Window: validationPlaceholder,
-    PrintWindow: validationPlaceholder,
-    ScreenDC: validationPlaceholder,
-    All: validationPlaceholder,
-    Foreground: validationPlaceholder,
-    Background: validationPlaceholder
-  },
-  Win32InputMethod: {
-    Seize: validationPlaceholder,
-    SendMessage: validationPlaceholder,
-    PostMessage: validationPlaceholder,
-    LegacyEvent: validationPlaceholder,
-    PostThreadMessage: validationPlaceholder,
-    SendMessageWithCursorPos: validationPlaceholder,
-    PostMessageWithCursorPos: validationPlaceholder,
-    SendMessageWithWindowPos: validationPlaceholder,
-    PostMessageWithWindowPos: validationPlaceholder,
-    Interception: validationPlaceholder,
-    AnchoredTouch: validationPlaceholder
-  },
-  GamepadType: {
-    Xbox360: validationPlaceholder,
-    DualShock4: validationPlaceholder
-  },
-  LinuxScreencapMethod: {
-    Wlr: validationPlaceholder,
-    ExtImage: validationPlaceholder,
-    PipeWire: validationPlaceholder
-  },
-  LinuxInputMethod: {
-    Wlr: validationPlaceholder,
-    UInput: validationPlaceholder,
-    Libei: validationPlaceholder
-  }
-} satisfies ControllerRuntimeConstants
-
-export const ctrlRtBase = computed<ControllerRuntimeBase | null>(() => {
-  if (!interfaceJson.value || !hostState.value.interfaceConfigJson) {
-    return null
-  }
-  if (hostState.value.interfaceConfigJson.controller === '$fixed') {
-    return {
-      name: '$fixed'
-    }
-  }
-  const info = interfaceJson.value.controller?.find(
-    ctrl => ctrl.name === hostState.value.interfaceConfigJson?.controller
-  )
-  return info ?? null
+export const ctrlRtBase = computed(() => {
+  return buildControllerRuntimeBase(interfaceJson.value, hostState.value.interfaceConfigJson)
 })
 
 export const ctrlRt = computed<{
@@ -134,6 +78,5 @@ export const taskConfigured = computed(() => {
 })
 
 export const canLaunch = computed(() => {
-  console.log(controllerConfigured.value, resourceConfigured.value, taskConfigured.value)
   return controllerConfigured.value && resourceConfigured.value && taskConfigured.value
 })

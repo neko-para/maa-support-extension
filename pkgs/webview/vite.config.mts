@@ -19,7 +19,8 @@ export default defineConfig({
       input: {
         control: resolve(__dirname, 'control.html'),
         launch: resolve(__dirname, 'launch.html'),
-        crop: resolve(__dirname, 'crop.html')
+        crop: resolve(__dirname, 'crop.html'),
+        task: resolve(__dirname, 'task.html')
       },
       output: {
         entryFileNames: `assets/[name].js`,

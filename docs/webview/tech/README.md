@@ -18,19 +18,24 @@ src/
 │   │   ├── ControllerView.vue
 │   │   ├── EvalView.vue
 │   │   ├── InterfaceView.vue
-│   │   ├── LaunchView.vue
 │   │   ├── ResourceView.vue
-│   │   ├── TaskView.vue
+│   │   ├── TaskView.vue    # 只读任务摘要 + 配置切换 + 执行/编辑入口
 │   │   └── ToolkitView.vue
-│   └── components/         # UI 组件
-│       ├── TaskCard.vue
-│       ├── TaskCheckboxOption.vue
-│       ├── TaskInputOption.vue
-│       ├── TaskInputOptionItem.vue
-│       ├── TaskOptionHeader.vue
-│       ├── TaskSelectOption.vue
-│       ├── TaskSwitchOption.vue
-│       └── LocaleText.vue
+├── task/                   # 任务配置面板应用
+│   ├── main.ts             # Vue app 入口
+│   ├── App.vue             # 根组件（配置损坏提示 + TaskConfigView）
+│   ├── state.ts            # TaskHostState 浅响应式快照与摘要/兼容任务 computed
+│   ├── ipc.ts              # Typed IPC: useIpc<TaskHostToWeb, TaskWebToHost>()
+│   ├── views/
+│   │   └── TaskConfigView.vue  # ConfigTabBar + TaskToolbar + TaskList + AddTaskDialog
+│   └── components/
+│       ├── ConfigTabBar.vue    # 配置 tab、溢出下拉、右键菜单与拖拽
+│       ├── ConfigTab.vue       # 单个配置 tab（重命名/关闭）
+│       ├── TaskToolbar.vue     # 图标工具条：添加/全展开收起/清空/预设
+│       ├── TaskList.vue        # 任务拖拽容器、空状态与预设选择
+│       ├── TaskCard.vue        # 折叠卡片 + 选项摘要 + 选项编辑器 + 单次运行
+│       ├── OptionPreviewTags.vue # 折叠态选项摘要标签
+│       └── AddTaskDialog.vue   # 搜索式多选添加 + 全部添加
 ├── crop/                   # 裁剪工具应用
 │   ├── main.ts             # Vue app 入口 + Buffer polyfill
 │   ├── App.vue             # 根组件 (Canvas-based + Naive UI card)
@@ -105,17 +110,35 @@ src/
 │   │   ├── locale.zh-cn.ts
 │   │   ├── locale.en.ts
 │   │   └── locale.d.ts
+│   ├── task.ts             # filterCompatibleTasks / summarizeTask / moveKey
+│   ├── runtime.ts          # controller 常量占位表与 buildControllerRuntimeBase
 │   ├── theme.ts            # useTheme() composable
 │   ├── tooltip.ts          # tooltipDisabled ref
 │   ├── tools.ts            # debounce()
 │   └── base.css            # 基础样式
 └── components/             # 跨应用共享组件
     ├── AppTooltip.vue      # 统一 tooltip：停住才显示 + 宽度/对齐收敛
-    └── JsonCode.vue        # Prettier 实时格式化 JSON
+    ├── JsonCode.vue        # Prettier 实时格式化 JSON
+    └── task/               # 任务配置面板复用的任务组件（context 注入 IPC/state）
+        ├── context.ts      # provideTaskContext / useTaskContext
+        ├── TaskOptions.vue # 按选项类型分发
+        ├── TaskSelectOption.vue
+        ├── TaskCheckboxOption.vue
+        ├── TaskInputOption.vue
+        ├── TaskInputOptionItem.vue
+        ├── TaskSwitchOption.vue
+        ├── TaskOptionHeader.vue
+        ├── TaskSummaryRow.vue # 侧边栏只读任务行（label + 选项摘要）
+        ├── TaskIcon.vue      # 任务/选项 icon（URL、data URL 或经 host 解析的本地资源）
+        ├── TaskDescription.vue # PI description：$locale / 文件 / URL + Markdown 渲染与净化
+        ├── TaskDescriptionPopover.vue # 信息按钮按需查看说明（长内容可滚动）
+        ├── useTranslatedText.ts # label 的 $locale 解析
+        └── LocaleText.vue
 
 test/                       # node --test 单测（纯函数，不依赖 DOM）
 ├── autoMaskCore.test.ts
-└── subjectMaskCore.test.ts
+├── subjectMaskCore.test.ts
+└── task.test.ts
 ```
 
 ## 构建
@@ -125,6 +148,7 @@ Vite (vite.config.ts)
   ├── control.html → control/
   ├── launch.html  → launch/
   ├── crop.html    → crop/
+  ├── task.html    → task/
   └── output: ../../release/webview/
 ```
 
@@ -150,6 +174,8 @@ Control Panel 将低频变化但可能较大的 `interfaceJson` 与常规 `hostS
 
 Webview 将两份 IPC 数据都视为不可变快照，并使用 `shallowRef` 保存。消息到达时替换整个 `.value` 以触发视图更新，不对 interface、任务配置等嵌套对象创建深层响应式代理。组件不得直接修改快照；所有配置变更通过 IPC 交给 extension host，等待下一份快照回传。文本型任务选项保留 500ms debounce，以合并高频输入产生的配置写入和 state 回传。
 
+任务配置相关状态随 `updateState` 一起下发：`taskConfigs` 是配置摘要（`id/name/order/count`，按 `order` 升序），`activeTaskConfig` 是激活配置 id，`interfaceConfigJson.task` 恒为激活配置任务的镜像。任务配置面板与侧边栏都从这份快照读取任务列表和选项值，并共同订阅 host 的 `interfaceConfigChanged`；任一面板写入后都会经同一事件广播新快照——`config/mse-*.json` 是磁盘真源，`interfaceConfigJson.task` 是内存镜像，不存在第二个任务数据源。
+
 ## Tooltip 显示时机与定位
 
 naive-ui 的 `NTooltip` 从 `mouseenter` 起算 `delay`，指针一路扫过按钮时会在到达的同时弹出；tooltip 宽度也没有上限，长文案会把宽度顶满 webview 视口，居中定位后越出面板的部分被 iframe 边缘裁掉。`components/AppTooltip.vue` 因此自己接管这两件事：
@@ -161,16 +187,16 @@ naive-ui 的 `NTooltip` 从 `mouseenter` 起算 `delay`，指针一路扫过按�
 
 ## Locale 状态
 
-Webview 的 `utils/locale` 使用 Vue `ref` 保存 VS Code locale，并通过 `computed` 选择字典，使 control、launch、crop 三个应用在 host state 更新后响应式重绘。其字典只包含浏览器 UI 文案，与 `@nekosu/maa-locale` 没有相同 key；后者的模块级状态面向 extension host 和 CLI，因此不作为 Webview 依赖。完整边界见 [locale-system.md](../../extra/locale-system.md)。
+Webview 的 `utils/locale` 使用 Vue `ref` 保存 VS Code locale，并通过 `computed` 选择字典，使 control、launch、crop、task 四个应用在 host state 更新后响应式重绘。其字典只包含浏览器 UI 文案，与 `@nekosu/maa-locale` 没有相同 key；后者的模块级状态面向 extension host 和 CLI，因此不作为 Webview 依赖。完整边界见 [locale-system.md](../../extra/locale-system.md)。
 
 ## 依赖关系
 
 ### 工作区依赖
 
-| 包                             | 角色                                    |
-| ------------------------------ | --------------------------------------- |
-| `@nekosu/maa-types`            | IPC 协议类型                            |
-| `@nekosu/maa-pipeline-manager` | 运行时构建（仅在 control panel 中使用） |
+| 包                             | 角色                                        |
+| ------------------------------ | ------------------------------------------- |
+| `@nekosu/maa-types`            | IPC 协议类型                                |
+| `@nekosu/maa-pipeline-manager` | 运行时构建与任务摘要（control / task 面板） |
 
 ### 外部依赖
 
@@ -182,6 +208,8 @@ Webview 的 `utils/locale` 使用 Vue `ref` 保存 VS Code locale，并通过 `c
 | `@vicons/material`                              | Material Design 图标           |
 | `prettier`                                      | JSON 实时格式化 (JsonCode.vue) |
 | `buffer`                                        | Buffer polyfill (crop tool)    |
+| `marked`                                        | PI description Markdown 渲染   |
+| `dompurify`                                     | PI description HTML 净化       |
 | `vite` 7.3                                      | 构建工具                       |
 | `@vitejs/plugin-vue` + `@vitejs/plugin-vue-jsx` | Vite Vue 支持                  |
 
@@ -191,7 +219,7 @@ Webview 的 `utils/locale` 使用 Vue `ref` 保存 VS Code locale，并通过 `c
 | --------------------------- | ------------------------------------------------ |
 | Vue 3 + Composition API     | 响应式 UI，composition API 便于逻辑复用          |
 | Naive UI                    | Tree-shaking 友好，内置主题系统适配 VS Code 变量 |
-| Vite 多页面构建             | 三个独立应用无需路由，分别打包                   |
+| Vite 多页面构建             | 四个独立应用无需路由，分别打包                   |
 | `forward.html` 代理         | 实现 Vite HMR 在 VS Code webview 沙箱中运行      |
 | `useIpc()` composable       | 统一的类型安全 IPC 抽象                          |
 | `MutationObserver` 主题同步 | 实时响应 VS Code 主题变化                        |

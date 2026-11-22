@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 
-import { ipc } from '../ipc'
+import { useTaskContext } from './context'
 
 const props = withDefaults(
   defineProps<{
@@ -10,17 +10,14 @@ const props = withDefaults(
   { text: '' }
 )
 
+const { translate } = useTaskContext()
 const realText = ref<string>(props.text)
 
 watch(
   () => props.text,
   async val => {
     realText.value = val
-    const text = (await ipc.call({
-      command: 'translate',
-      key: val
-    })) as string
-    realText.value = text
+    realText.value = await translate(val)
   },
   {
     immediate: true

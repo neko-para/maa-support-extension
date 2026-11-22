@@ -20,9 +20,10 @@ import type { TaskActionResult } from '@nekosu/maa-types'
 import Tooltip from '../../components/AppTooltip.vue'
 import TaskDescriptionPopover from '../../components/task/TaskDescriptionPopover.vue'
 import TaskIcon from '../../components/task/TaskIcon.vue'
+import { useLabelMap } from '../../components/task/useCaseLabels'
 import { t } from '../../utils/locale'
 import { ipc } from '../ipc'
-import { allTasks, hostState } from '../state'
+import { allTasks, hostState, interfaceJson } from '../state'
 
 const props = defineProps<{
   show: boolean
@@ -52,6 +53,51 @@ function translationKey(task: Task, field: 'label' | 'description') {
 function translatedText(task: Task, field: 'label' | 'description') {
   return translations.value[translationKey(task, field)] ?? task[field] ?? ''
 }
+
+const labelMap = computed<Record<string, string>>(() => {
+  const result: Record<string, string> = {}
+  for (const task of allTasks.value) {
+    result[task.name] = translatedText(task, 'label') || task.name
+  }
+  return result
+})
+
+const groupLabels = useLabelMap(() =>
+  (interfaceJson.value.group ?? []).map(group => ({ id: group.name, label: group.label }))
+)
+
+/** 按 PI 的 task.group 归组；没有分组或分组未声明的任务落在「未分组」 */
+const groups = computed(() => {
+  const declared = interfaceJson.value.group ?? []
+  const byId = new Map(declared.map(group => [group.name, group]))
+  const buckets = new Map<string, Task[]>()
+  const ungrouped: Task[] = []
+  for (const task of filtered.value) {
+    const groupId = task.group?.[0]
+    if (groupId && byId.has(groupId)) {
+      const list = buckets.get(groupId) ?? []
+      list.push(task)
+      buckets.set(groupId, list)
+    } else {
+      ungrouped.push(task)
+    }
+  }
+  const result: { id: string; title: string; tasks: Task[] }[] = []
+  for (const group of declared) {
+    const tasks = buckets.get(group.name)
+    if (tasks && tasks.length > 0) {
+      result.push({
+        id: group.name,
+        title: groupLabels.value[group.name] || group.name,
+        tasks
+      })
+    }
+  }
+  if (ungrouped.length > 0) {
+    result.push({ id: '', title: t('maa.task.config.group-ungrouped'), tasks: ungrouped })
+  }
+  return result
+})
 
 const filtered = computed(() => {
   const keyword = search.value.trim().toLowerCase()
@@ -227,36 +273,42 @@ async function addSelected() {
         </tooltip>
       </div>
       <div class="add-task-list" :class="{ 'is-loading': loading }">
-        <div
-          v-for="task in filtered"
-          :key="task.name"
-          class="add-task-row"
-          :class="{ 'is-added': addedNames.has(task.name) }"
-        >
-          <n-checkbox
-            :checked="selected.includes(task.name)"
-            :disabled="addedNames.has(task.name)"
-            @update:checked="checked => toggleTask(task.name, checked)"
-          />
-          <div class="add-task-info">
-            <div class="add-task-title">
-              <task-icon v-if="task.icon" :icon="task.icon" size="small"></task-icon>
-              <span class="add-task-name">{{ task.name }}</span>
-              <span class="add-task-entry">{{ task.entry }}</span>
-              <n-tag v-if="addedNames.has(task.name)" size="small" :bordered="false">
-                {{ t('maa.task.config.already-added') }}
-              </n-tag>
-              <task-description-popover
-                v-if="task.description"
-                :text="task.description"
-                :title="translatedText(task, 'label') || task.name"
-              ></task-description-popover>
-            </div>
-            <div v-if="translatedText(task, 'label')" class="add-task-label">
-              {{ translatedText(task, 'label') }}
+        <template v-for="group in groups" :key="group.id || 'ungrouped'">
+          <div class="add-task-group">{{ group.title }}</div>
+          <div
+            v-for="task in group.tasks"
+            :key="task.name"
+            class="add-task-row"
+            :class="{ 'is-added': addedNames.has(task.name) }"
+          >
+            <n-checkbox
+              :checked="selected.includes(task.name)"
+              :disabled="addedNames.has(task.name)"
+              @update:checked="checked => toggleTask(task.name, checked)"
+            />
+            <div class="add-task-info">
+              <div class="add-task-title">
+                <task-icon v-if="task.icon" :icon="task.icon" size="small"></task-icon>
+                <span class="add-task-name">{{ labelMap[task.name] || task.name }}</span>
+                <span
+                  v-if="labelMap[task.name] && labelMap[task.name] !== task.name"
+                  class="add-task-raw"
+                >
+                  {{ task.name }}
+                </span>
+                <span class="add-task-entry">{{ task.entry }}</span>
+                <n-tag v-if="addedNames.has(task.name)" size="small" :bordered="false">
+                  {{ t('maa.task.config.already-added') }}
+                </n-tag>
+                <task-description-popover
+                  v-if="task.description"
+                  :text="task.description"
+                  :title="labelMap[task.name] || task.name"
+                ></task-description-popover>
+              </div>
             </div>
           </div>
-        </div>
+        </template>
         <div v-if="filtered.length === 0" class="add-task-empty">
           {{ t('maa.task.config.no-match') }}
         </div>
@@ -337,6 +389,23 @@ async function addSelected() {
 .add-task-name {
   font-size: 13px;
   font-weight: 500;
+}
+
+.add-task-raw {
+  color: var(--vscode-descriptionForeground, gray);
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 11px;
+}
+
+.add-task-group {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 8px;
+  background: var(--vscode-editorWidget-background, var(--vscode-panel-background, #252526));
+  color: var(--vscode-descriptionForeground, gray);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .add-task-entry {

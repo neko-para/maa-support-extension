@@ -117,6 +117,7 @@ export default {
   'maa.task.config.empty-hint': 'Add tasks or start from a preset',
   'maa.task.config.no-match': 'No matching tasks',
   'maa.task.config.incompatible': 'Incompatible with the current controller/resource',
+  'maa.task.config.group-ungrouped': 'Ungrouped',
   'maa.task.config.add-dialog-title': 'Add tasks',
   'maa.task.config.add-dialog-search': 'Search by name / label / description',
   'maa.task.config.add-selected': 'Add selected ({0})',

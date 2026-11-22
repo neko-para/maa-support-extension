@@ -113,6 +113,7 @@ export default {
   'maa.task.config.empty-hint': '添加任务，或选择一个预设开始',
   'maa.task.config.no-match': '没有匹配的任务',
   'maa.task.config.incompatible': '与当前控制器/资源不兼容',
+  'maa.task.config.group-ungrouped': '未分组',
   'maa.task.config.add-dialog-title': '添加任务',
   'maa.task.config.add-dialog-search': '按名称 / label / 描述搜索',
   'maa.task.config.add-selected': '添加所选 ({0})',

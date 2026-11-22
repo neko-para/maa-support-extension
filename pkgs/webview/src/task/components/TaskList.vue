@@ -6,6 +6,7 @@ import type { TaskConfig } from '@nekosu/maa-pipeline-manager/logic'
 import type { TaskActionResult } from '@nekosu/maa-types'
 
 import TaskIcon from '../../components/task/TaskIcon.vue'
+import { useLabelMap } from '../../components/task/useCaseLabels'
 import { t } from '../../utils/locale'
 import { moveKey } from '../../utils/task'
 import { ipc } from '../ipc'
@@ -30,6 +31,10 @@ const dropBefore = ref(true)
 const presets = computed(() => {
   return interfaceJson.value.preset ?? []
 })
+
+const presetLabels = useLabelMap(() =>
+  presets.value.map(info => ({ id: info.name, label: info.label }))
+)
 
 function isExpanded(task: TaskConfig) {
   return !!task.__key && expandedKeys.value.has(task.__key)
@@ -209,7 +214,7 @@ watch(
             @click="applyPreset(preset.name)"
           >
             <task-icon v-if="preset.icon" :icon="preset.icon" size="small"></task-icon>
-            <span class="task-preset-name">{{ preset.name }}</span>
+            <span class="task-preset-name">{{ presetLabels[preset.name] || preset.name }}</span>
             <span class="task-preset-count">{{ preset.task?.length ?? 0 }}</span>
           </div>
         </div>
@@ -248,6 +253,7 @@ watch(
 .task-list-root {
   flex: 1;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 2px;
   box-sizing: border-box;

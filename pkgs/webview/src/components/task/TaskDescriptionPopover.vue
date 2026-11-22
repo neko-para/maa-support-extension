@@ -12,11 +12,25 @@ const props = withDefaults(
     title?: string
     width?: number
   }>(),
-  { width: 960 }
+  { width: 0 }
 )
 
+/** 描述里是否有需要宽版展示的图/表 */
+const hasMedia = computed(() => /!\[[^\]]*\]\(|<img\b|<table\b|<video\b/i.test(props.text ?? ''))
+
+// 宽度按内容估算：没有图表的说明用窄版，避免右侧留一大块空白；
+// 有图/表时才放宽，但仍受面板宽度限制
 const popoverWidth = computed(() => {
-  return Math.min(props.width, Math.max(320, Math.round(window.innerWidth * 0.8)))
+  const max = Math.max(320, Math.round(window.innerWidth * 0.8))
+  if (props.width > 0) {
+    return Math.min(props.width, max)
+  }
+  if (hasMedia.value) {
+    return Math.min(960, max)
+  }
+  const length = (props.text ?? '').length
+  const estimated = length <= 120 ? 400 : length <= 320 ? 520 : 640
+  return Math.min(estimated, max)
 })
 </script>
 

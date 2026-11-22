@@ -199,6 +199,7 @@ function onDragStart(event: DragEvent) {
 
 <style scoped>
 .task-card {
+  min-width: 0;
   border: 1px solid var(--vscode-editorWidget-border, var(--vscode-panel-border, transparent));
   background: var(--vscode-editorWidget-background, transparent);
 }
@@ -328,6 +329,8 @@ function onDragStart(event: DragEvent) {
 }
 
 .task-card-preview {
+  min-width: 0;
   padding: 0 10px 6px 34px;
+  overflow: hidden;
 }
 </style>

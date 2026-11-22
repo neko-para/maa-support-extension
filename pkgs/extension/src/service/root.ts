@@ -136,18 +136,6 @@ export class RootService extends BaseService {
     this.select(index)
   }
 
-  async revealConfig() {
-    const config = this.activeResource?.configUri
-    if (config) {
-      try {
-        const doc = await vscode.workspace.openTextDocument(config)
-        vscode.window.showTextDocument(doc)
-      } catch (err) {
-        logger.error(`${err}`)
-      }
-    }
-  }
-
   private getPreferredMaaLogDir(): vscode.Uri | null {
     if (!this.activeResource) {
       return null

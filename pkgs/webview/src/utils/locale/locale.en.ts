@@ -1,7 +1,6 @@
 export default {
   'maa.control.scan': 'Scan',
   'maa.control.reveal': 'Reveal',
-  'maa.control.reveal-config': 'Reveal Config',
   'maa.control.upload': 'Upload',
   'maa.control.start': 'Start',
   'maa.control.stop': 'Stop',
@@ -10,7 +9,6 @@ export default {
   'maa.control.toolkit.toolkit': 'Toolkit',
   'maa.control.toolkit.open-ext-log': 'Open Extension Log',
   'maa.control.toolkit.open-crop-tool': 'Open Crop Tool',
-  'maa.control.toolkit.task-config': 'Task Configuration',
   'maa.control.toolkit.switch-maa-version': 'Switch Maa Version',
   'maa.control.toolkit.toggle-admin-mode': 'Toggle Admin Mode',
   'maa.control.toolkit.toggle-debug-mode': 'Toggle Debug Mode',
@@ -20,7 +18,6 @@ export default {
   'maa.control.toolkit.shortcuts-active': 'Global Shortcuts Active',
   'maa.control.interface.interface': 'Interface',
   'maa.control.tooltip.reveal-interface': 'Open the current interface file in File Explorer',
-  'maa.control.tooltip.reveal-config': 'Open the current interface config in File Explorer',
   'maa.control.tooltip.scan-interface': 'Rescan for available interface configurations',
   'maa.control.tooltip.scan-adb': 'Refresh the list of connected ADB devices',
   'maa.control.tooltip.device-list-adb': 'Browse and select an ADB device',

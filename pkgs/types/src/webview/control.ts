@@ -46,7 +46,6 @@ export type NativeSelectOption = {
 export type ToolkitJumpTarget =
   | 'ext-log'
   | 'crop-tool'
-  | 'task-config'
   | 'switch-maa-ver'
   | 'switch-admin'
   | 'switch-debug-mode'
@@ -108,9 +107,6 @@ export type ControlWebToHost =
   | {
       command: 'selectInterface'
       path: string
-    }
-  | {
-      command: 'revealConfig'
     }
   | {
       // return null

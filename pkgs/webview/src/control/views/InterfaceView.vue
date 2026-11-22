@@ -34,12 +34,6 @@ function revealInterface() {
     command: 'revealInterface'
   })
 }
-
-function revealConfig() {
-  ipc.send({
-    command: 'revealConfig'
-  })
-}
 </script>
 
 <template>
@@ -61,14 +55,6 @@ function revealConfig() {
             </n-button>
           </template>
           {{ t('maa.control.tooltip.reveal-interface') }}
-        </Tooltip>
-        <Tooltip trigger="hover">
-          <template #trigger>
-            <n-button :disabled="!hostState.activeInterface" @click="revealConfig" size="small">
-              {{ t('maa.control.reveal-config') }}
-            </n-button>
-          </template>
-          {{ t('maa.control.tooltip.reveal-config') }}
         </Tooltip>
         <Tooltip trigger="hover">
           <template #trigger>

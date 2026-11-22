@@ -70,9 +70,6 @@ export class WebviewControlService extends BaseService {
             case 'crop-tool':
               await vscode.commands.executeCommand(commands.OpenCrop)
               break
-            case 'task-config':
-              await vscode.commands.executeCommand(commands.OpenTaskConfig)
-              break
             case 'switch-maa-ver':
               await vscode.commands.executeCommand(commands.NativeSelectMaa)
               break
@@ -104,9 +101,6 @@ export class WebviewControlService extends BaseService {
           break
         case 'selectInterface':
           rootService.selectPath(data.path)
-          break
-        case 'revealConfig':
-          rootService.revealConfig()
           break
         case 'openTaskConfig':
           await vscode.commands.executeCommand(commands.OpenTaskConfig)

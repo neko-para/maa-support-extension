@@ -31,12 +31,6 @@ const allTargets: {
     label: () => t('maa.control.toolkit.switch-maa-version'),
     target: 'switch-maa-ver',
     tooltip: () => t('maa.control.tooltip.switch-maa-version')
-  },
-  {
-    label: () => t('maa.control.toolkit.task-config'),
-    target: 'task-config',
-    tooltip: () => t('maa.control.tooltip.edit-task-config'),
-    when: () => !hostState.value.isMAA
   }
 ]
 

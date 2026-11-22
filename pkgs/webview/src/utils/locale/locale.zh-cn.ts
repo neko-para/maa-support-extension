@@ -1,7 +1,6 @@
 export default {
   'maa.control.scan': '扫描',
   'maa.control.reveal': '查看',
-  'maa.control.reveal-config': '查看配置',
   'maa.control.upload': '上传',
   'maa.control.start': '开始',
   'maa.control.stop': '停止',
@@ -10,7 +9,6 @@ export default {
   'maa.control.toolkit.toolkit': '工具',
   'maa.control.toolkit.open-ext-log': '打开插件日志',
   'maa.control.toolkit.open-crop-tool': '打开截图工具',
-  'maa.control.toolkit.task-config': '任务配置',
   'maa.control.toolkit.switch-maa-version': '切换Maa版本',
   'maa.control.toolkit.toggle-admin-mode': '切换管理员模式',
   'maa.control.toolkit.toggle-debug-mode': '切换调试模式',
@@ -20,7 +18,6 @@ export default {
   'maa.control.toolkit.shortcuts-active': '全局快捷键已激活',
   'maa.control.interface.interface': '配置',
   'maa.control.tooltip.reveal-interface': '在文件浏览器中打开当前配置文件',
-  'maa.control.tooltip.reveal-config': '在文件浏览器中打开当前接口配置',
   'maa.control.tooltip.scan-interface': '重新扫描可用的配置文件',
   'maa.control.tooltip.scan-adb': '刷新已连接的 ADB 设备列表',
   'maa.control.tooltip.device-list-adb': '浏览并选择 ADB 设备',

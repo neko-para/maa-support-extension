@@ -50,6 +50,19 @@ export default {
   'maa.pi.error.generate-runtime-failed': 'Generate runtime failed: {0}',
   'maa.pi.warning.require-admin': 'Controller require admin privileges',
 
+  'maa.task.config.run-failed': 'Run once failed: {0}',
+  'maa.task.config.error.maa-mode': 'Configure tasks in the MAA GUI when working in MAA mode',
+  'maa.task.config.panel-title': 'Task Configuration',
+  'maa.task.config.default-config-name': 'Default',
+  'maa.task.config.copy-name': '{0} copy',
+  'maa.task.config.error.no-interface': 'No active interface',
+  'maa.task.config.error.not-found': 'Task configuration not found',
+  'maa.task.config.error.invalid-name': 'Configuration name cannot be empty',
+  'maa.task.config.error.last-config': 'At least one task configuration is required',
+  'maa.task.config.error.in-use':
+    'This task configuration is in use by a running instance and cannot be deleted',
+  'maa.task.config.error.write-failed': 'Failed to write task configuration: {0}',
+
   'maa.mpe.title.select-node-definition': 'Select definition of node {0}',
   'maa.mpe.error.no-resource': 'No Pipeline resource is available',
   'maa.mpe.error.node-not-found': 'Cannot find node {0}',

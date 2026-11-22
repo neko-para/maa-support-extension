@@ -46,6 +46,18 @@ export default {
   'maa.pi.error.generate-runtime-failed': '生成配置失败: {0}',
   'maa.pi.warning.require-admin': '控制器需要管理员权限',
 
+  'maa.task.config.run-failed': '单次运行失败: {0}',
+  'maa.task.config.error.maa-mode': 'MAA 模式请在 MAA GUI 中配置任务',
+  'maa.task.config.panel-title': '任务配置',
+  'maa.task.config.default-config-name': '默认配置',
+  'maa.task.config.copy-name': '{0} 副本',
+  'maa.task.config.error.no-interface': '当前没有活动接口',
+  'maa.task.config.error.not-found': '任务配置不存在',
+  'maa.task.config.error.invalid-name': '配置名称不能为空',
+  'maa.task.config.error.last-config': '至少需要保留一个任务配置',
+  'maa.task.config.error.in-use': '该任务配置正在运行，无法删除',
+  'maa.task.config.error.write-failed': '写入任务配置失败: {0}',
+
   'maa.mpe.title.select-node-definition': '选择节点 {0} 的定义',
   'maa.mpe.error.no-resource': '当前没有可用的 Pipeline 资源',
   'maa.mpe.error.node-not-found': '未找到节点: {0}',

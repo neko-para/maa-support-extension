@@ -41,13 +41,14 @@
 - **Request-Response**: 使用 `seq` 字段匹配请求和响应
 - **Dev Mode**: 通过 `forward.html` iframe 代理到 Vite dev server
 
-### 三个独立的协议：
+### 四个独立的协议：
 
 | Panel   | 消息类型                                                     |
 | ------- | ------------------------------------------------------------ |
 | Control | [ControlHostToWeb / ControlWebToHost](../types/tech/#协议流) |
 | Crop    | [CropHostToWeb / CropWebToHost](../types/tech/#协议流)       |
 | Launch  | [LaunchHostToWeb / LaunchWebToHost](../types/tech/#协议流)   |
+| Task    | [TaskHostToWeb / TaskWebToHost](../types/tech/#协议流)       |
 
 ## Channel 2: Extension ↔ Maa Server (TCP JSON-RPC)
 

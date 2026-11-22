@@ -18,13 +18,14 @@
 
 ### 1. Webview IPC 协议类型
 
-定义三个 webview panel 的双向通信协议：
+定义四个 webview panel 的双向通信协议：
 
 | Panel   | 类型文件                 |
 | ------- | ------------------------ |
 | Control | `src/webview/control.ts` |
 | Crop    | `src/webview/crop.ts`    |
 | Launch  | `src/webview/launch.ts`  |
+| Task    | `src/webview/task.ts`    |
 
 每个协议定义：
 
@@ -32,7 +33,16 @@
 - `{Panel}HostToWeb` — Host → Webview 消息
 - `{Panel}WebToHost` — Webview → Host 消息
 
-Control 协议通过 `ControlHostState.saveDraw` 同步识别绘图落盘状态、`ControlHostState.saveOnError` 同步失败现场截图落盘状态，并分别使用 `switch-save-draw`、`switch-save-on-error` Toolkit target 请求切换；`shortcutTarget` 标识当前窗口是否持有全局快捷键目标租约，`activate-shortcuts` 用于取得该租约。
+Control 协议通过 `ControlHostState.saveDraw` 同步识别绘图落盘状态、`ControlHostState.saveOnError` 同步失败现场截图落盘状态，并分别使用 `switch-save-draw`、`switch-save-on-error` Toolkit target 请求切换；`shortcutTarget` 标识当前窗口是否持有全局快捷键目标租约，`activate-shortcuts` 用于取得该租约。`ControlHostState` 还携带 `taskConfigs` 摘要与 `activeTaskConfig` 激活 id，供侧边栏显示配置下拉。
+
+Task 协议（`src/webview/task.ts`）定义任务配置面板：
+
+- `TaskConfigSummary` — `{ id, name, order, count }` 配置摘要，按 `order` 升序下发
+- `TaskHostState` — 复用 `interfaceConfigJson`（激活配置任务的镜像）供兼容过滤与选项渲染；另有 `taskConfigs`、`activeTaskConfig`、`taskConfigErrors`（被跳过的坏文件名）
+- `TaskActionResult` — 所有会失败的写操作（配置新建/重命名/复制/删除/排序/切换、任务增删/清空/排序/选项编辑、应用预设）均以 request-response 返回 `{ ok: true } | { ok: false; error: string }`
+- `resolveIcon` — Task 面板专用：host 把 interface 中相对路径的 icon 解析为 data URL（也接受 `http(s)://` / `data:`）
+- `runTask` — 只运行指定 key 的任务一次：host 用该任务单独构建 runtime 并启动实例，返回 `TaskActionResult`
+- `resolveDescription` — Task 面板专用：按 PI 协议解析 description 的 `$locale`、相对文件路径或 `http(s)` URL，返回 `{ content, basePath }`；前端用 Markdown 渲染、净化并按 `basePath` 解析图片
 
 Crop 协议的 `CropSettings` 仅同步用户可配置的裁剪交互和可视化参数（含自定义下载保存目录 `saveDir`，配合 `requestPickFolder` 命令选取），以及面板布局偏好 `sidePanel`（右栏显示识别测试 / 颜色 / 涂绿 / ROI 计算 / 导出 / 设置 / 隐藏，无法识别的旧值落回默认）、`testTarget`（识别测试上次选中的目标）、`nodeRoiSource`（节点试跑使用节点自身 ROI 或画布选区）、`pipelineVersion`（复制 pipeline 片段用 v1 平铺还是 v2 纵深）；结果框线只用 `recoStroke` / `recoFont`。Canvas 背景色不属于协议设置，由 Webview 直接跟随 VS Code 编辑器主题。
 

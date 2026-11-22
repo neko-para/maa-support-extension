@@ -1,6 +1,7 @@
 import type { Interface, InterfaceConfig, OptionTrace } from '@nekosu/maa-pipeline-manager'
 
 import type { HostStateBase } from './base'
+import type { TaskConfigSummary } from './task'
 
 export type EvalTaskConfig = {
   expandList?: boolean
@@ -19,6 +20,9 @@ export type ControlHostState = HostStateBase & {
   refreshingInterface?: boolean
 
   interfaceConfigJson?: InterfaceConfig
+  taskConfigs?: TaskConfigSummary[]
+  activeTaskConfig?: string
+  interfaceLocaleVersion?: number
 
   evalTaskConfig?: EvalTaskConfig
 }
@@ -42,6 +46,7 @@ export type NativeSelectOption = {
 export type ToolkitJumpTarget =
   | 'ext-log'
   | 'crop-tool'
+  | 'task-config'
   | 'switch-maa-ver'
   | 'switch-admin'
   | 'switch-debug-mode'
@@ -106,6 +111,15 @@ export type ControlWebToHost =
     }
   | {
       command: 'revealConfig'
+    }
+  | {
+      // return null
+      command: 'openTaskConfig'
+    }
+  | {
+      // 返回 TaskActionResult
+      command: 'selectTaskConfig'
+      id: string
     }
   | {
       command: 'selectResource'

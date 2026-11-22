@@ -44,6 +44,7 @@ t('maa.pi.error.cannot-find-task', taskName)
 - `maa.status.*` — 状态栏
 - `maa.core.*` — 核心功能
 - `maa.crop.*` — 裁剪工具
+- `maa.task.config.*` — 任务配置面板标题与配置操作错误提示
 - `maa.screencap.*` — 快速截图命令
 - `maa.shortcut.*` — 全局快捷键目标和运行控制提示
 - `maa.mpe.*` — MaaPipelineEditor 集成与节点导航

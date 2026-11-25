@@ -232,7 +232,11 @@ export function onPointerDown(event: PointerEvent) {
 
   if (greenMaskSt.drawing.value && event.button === 0) {
     const pos = viewport.value.fromView(mp)
-    greenMaskSt.drawAt(pos.x, pos.y)
+    if (greenMaskSt.tool.value === 'rect') {
+      greenMaskSt.beginRect(pos.x, pos.y)
+    } else {
+      greenMaskSt.drawAt(pos.x, pos.y)
+    }
     greenMaskPointerDown.value = true
     ;(event.target as Element).setPointerCapture(event.pointerId)
     return
@@ -328,13 +332,21 @@ export function onPointerMove(event: PointerEvent) {
 
   if (greenMaskSt.drawing.value && greenMaskPointerDown.value) {
     if ((event.buttons & 1) === 0) {
-      greenMaskSt.endStroke()
+      if (greenMaskSt.tool.value === 'rect') {
+        greenMaskSt.commitRect()
+      } else {
+        greenMaskSt.endStroke()
+      }
       greenMaskPointerDown.value = false
       ;(event.target as Element).releasePointerCapture(event.pointerId)
       return
     }
     const pos = viewport.value.fromView(mp)
-    greenMaskSt.drawAt(pos.x, pos.y)
+    if (greenMaskSt.tool.value === 'rect') {
+      greenMaskSt.updateRect(pos.x, pos.y)
+    } else {
+      greenMaskSt.drawAt(pos.x, pos.y)
+    }
     return
   }
 
@@ -406,7 +418,12 @@ export function onPointerMove(event: PointerEvent) {
         }
       }
     }
-    if (pickSt.picking.value || pickSt.selecting.value || mode.value === 'roi') {
+    if (
+      pickSt.picking.value ||
+      pickSt.selecting.value ||
+      mode.value === 'roi' ||
+      greenMaskSt.drawing.value
+    ) {
       cursor.value = 'crosshair'
     } else {
       const corner = detectCorner(cropBoxInView.value, mp)
@@ -421,7 +438,11 @@ export function onPointerUp(event: PointerEvent) {
   current.value = mp
 
   if (greenMaskPointerDown.value) {
-    greenMaskSt.endStroke()
+    if (greenMaskSt.tool.value === 'rect') {
+      greenMaskSt.commitRect()
+    } else {
+      greenMaskSt.endStroke()
+    }
     greenMaskPointerDown.value = false
     ;(event.target as Element).releasePointerCapture(event.pointerId)
     return

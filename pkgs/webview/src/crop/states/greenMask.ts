@@ -1,5 +1,6 @@
 import { computed, ref, shallowRef, triggerRef, watch } from 'vue'
 
+import { Box, Pos, Size } from '../utils/2d'
 import * as imageSt from './image'
 import { exitMode, mode, setMode } from './mode'
 
@@ -15,15 +16,20 @@ export const drawing = computed({
   }
 })
 
-// 离开涂绿模式时结束当前笔画，避免半截笔画继续吃掉后续事件
+// 离开涂绿模式时结束当前笔画，避免半截笔画继续吃掉后续事件；矩形拖拽一并取消
 watch(mode, current => {
   if (current !== 'mask') {
     endStroke()
+    cancelRect()
   }
 })
 // 1px 画笔在未放大的画布上几乎看不见，默认给一个能看清的粗细
 export const brushSize = ref(6)
 export const isEraser = ref(false)
+
+/** 补笔的两种工具：画笔逐点涂抹 / 矩形填充整块涂绿（橡皮擦下为整块擦除） */
+export type MaskTool = 'brush' | 'rect'
+export const tool = ref<MaskTool>('brush')
 
 /**
  * 生成绿幕的方式：自动去背景 / 圈选主体。
@@ -109,6 +115,7 @@ export function reset() {
   undoSteps.value = 0
   isDrawingStroke.value = false
   hasContent.value = false
+  cancelRect()
   appliedStack.value = []
 }
 
@@ -187,6 +194,75 @@ const isDrawingStroke = ref(false)
 
 export function endStroke() {
   isDrawingStroke.value = false
+}
+
+/**
+ * 矩形填充拖拽中的预览框（图像坐标，未规范化）。画布用它画半透明矩形；
+ * 松手后 commitRect 把框内填成纯绿（橡皮擦下擦除），并压入一次撤销历史。
+ */
+export const rectBox = ref<Box | null>(null)
+let rectAnchor: Pos | null = null
+
+function clampToImage(box: Box): Box {
+  const canvas = maskCanvas.value
+  if (!canvas) {
+    return box.normalize()
+  }
+  return box.normalize().intersect(Box.from(new Pos(), Size.from(canvas.width, canvas.height)))
+}
+
+export function beginRect(x: number, y: number) {
+  if (!maskCanvas.value) {
+    return
+  }
+  rectAnchor = Pos.from(x, y)
+  rectBox.value = Box.from(rectAnchor.copy(), Size.from(0, 0))
+}
+
+export function updateRect(x: number, y: number) {
+  if (!rectAnchor) {
+    return
+  }
+  rectBox.value = Box.from(rectAnchor.copy(), Pos.from(x, y))
+}
+
+export function cancelRect() {
+  rectAnchor = null
+  rectBox.value = null
+}
+
+/** 把拖出的矩形填进手绘蒙版；返回是否真的改了像素 */
+export function commitRect(): boolean {
+  const box = rectBox.value
+  cancelRect()
+  const canvas = maskCanvas.value
+  const ctx = maskCtx.value
+  if (!box || !canvas || !ctx) {
+    return false
+  }
+  const target = clampToImage(box)
+  const x = Math.floor(target.lt.x)
+  const y = Math.floor(target.lt.y)
+  const w = Math.round(target.rb.x) - x
+  const h = Math.round(target.rb.y) - y
+  if (w <= 0 || h <= 0) {
+    return false
+  }
+  saveHistory()
+  ctx.save()
+  if (isEraser.value) {
+    ctx.globalCompositeOperation = 'destination-out'
+    ctx.fillStyle = 'rgba(0, 0, 0, 1)'
+  } else {
+    ctx.fillStyle = 'rgb(0, 255, 0)'
+  }
+  ctx.fillRect(x, y, w, h)
+  ctx.restore()
+  if (!isEraser.value) {
+    hasContent.value = true
+  }
+  triggerRef(maskCanvas)
+  return true
 }
 
 export function getMaskCanvas(): HTMLCanvasElement | null {

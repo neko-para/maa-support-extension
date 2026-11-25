@@ -45,7 +45,7 @@ src/
 │   │   ├── canvas.ts       # Canvas 画布状态
 │   │   ├── control.ts      # 控制逻辑（指针/键盘事件、ROI、请求用 ROI）
 │   │   ├── mode.ts         # 画布单一操作模式（点选/框选/涂绿/圈选互斥）
-│   │   ├── greenMask.ts    # 手绘绿色蒙版、生成方式与「应用/撤销应用」快照
+│   │   ├── greenMask.ts    # 手绘绿色蒙版（画笔/矩形填充）、生成方式与「应用/撤销应用」快照
 │   │   ├── autoMask.ts     # 自动去背景：ROI 内背景估计 + 预览
 │   │   ├── subjectSelect.ts # 圈选主体：手画区域与区域 mask
 │   │   ├── subjectMask.ts  # 圈选主体：颜色模型生成绿幕

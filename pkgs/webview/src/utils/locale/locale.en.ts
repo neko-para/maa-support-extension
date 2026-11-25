@@ -311,6 +311,11 @@ export default {
   'maa.crop.mask.method-lasso': 'Lasso',
   'maa.crop.mask.start-paint': 'Touch up',
   'maa.crop.mask.stop-paint': 'Done',
+  'maa.crop.mask.tool': 'Touch-up tool',
+  'maa.crop.mask.tool-brush': 'Brush',
+  'maa.crop.mask.tool-rect': 'Rect fill',
+  'maa.crop.mask.rect-hint':
+    'Start touch-up, then drag a rectangle on the canvas to fill it green on release; with the eraser on it clears that area',
   'maa.crop.mask.auto-method': 'Method',
   'maa.crop.mask.preview': 'Preview',
   'maa.crop.mask.apply': 'Apply to image',

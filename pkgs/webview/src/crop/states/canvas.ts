@@ -298,6 +298,21 @@ export function draw(ctx: CanvasRenderingContext2D) {
       ctx.restore()
     }
 
+    // 矩形填充拖拽中的预览框：绿色=填绿，红色=擦除
+    const rectFill = greenMaskSt.rectBox.value
+    if (rectFill) {
+      const box = controlSt.viewport.value.toView(rectFill.normalize())
+      const erasing = greenMaskSt.isEraser.value
+      ctx.save()
+      ctx.fillStyle = erasing ? 'rgba(255, 80, 80, 0.35)' : 'rgba(0, 255, 0, 0.35)'
+      ctx.fillRect(...box.flat())
+      ctx.strokeStyle = erasing ? 'rgba(255, 80, 80, 0.9)' : 'rgba(0, 255, 0, 0.9)'
+      ctx.lineWidth = 1
+      ctx.setLineDash([4, 3])
+      ctx.strokeRect(...box.flat())
+      ctx.restore()
+    }
+
     const regionOverlay = subjectSelectSt.regionCanvas.value
     if (regionOverlay && maskApplySt.lassoShown.value) {
       ctx.save()

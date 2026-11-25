@@ -264,12 +264,19 @@ const subjectMaskErrorText = computed(() => {
         </n-button>
       </n-flex>
       <div class="param-grid">
+        <param-row :label="t('maa.crop.mask.tool')">
+          <n-radio-group v-model:value="greenMaskSt.tool.value" size="small">
+            <n-radio-button value="brush">{{ t('maa.crop.mask.tool-brush') }}</n-radio-button>
+            <n-radio-button value="rect">{{ t('maa.crop.mask.tool-rect') }}</n-radio-button>
+          </n-radio-group>
+        </param-row>
         <param-row :label="t('maa.crop.tools.brush-size')">
           <n-input-number
             v-model:value="greenMaskSt.brushSize.value"
             :min="1"
             :max="100"
             :step="1"
+            :disabled="greenMaskSt.tool.value === 'rect'"
             size="small"
             style="width: 110px"
           />
@@ -278,6 +285,9 @@ const subjectMaskErrorText = computed(() => {
           <n-switch v-model:value="greenMaskSt.isEraser.value" size="small" />
         </param-row>
       </div>
+      <n-text v-if="greenMaskSt.tool.value === 'rect'" depth="3" class="hint">
+        {{ t('maa.crop.mask.rect-hint') }}
+      </n-text>
     </div>
 
     <div class="section-footer">

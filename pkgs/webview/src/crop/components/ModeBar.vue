@@ -65,103 +65,105 @@ const lassoDrawing = computed(() => subjectSelectSt.drawing.value)
   <div class="modebar" role="toolbar" :aria-label="modeName ?? 'ROI'">
     <!-- pointer / 框选 ROI：ROI 精确编辑 + 显式动作（「⋯」菜单里的取整/限界移到这里） -->
     <template v-if="!modeName">
-      <n-flex align="center" :size="6" :wrap="false">
+      <div class="modebar-stack">
         <n-text v-if="roiMode" depth="3" class="modebar-label">
           {{ t('maa.crop.modebar.roi-draw') }}
         </n-text>
-        <n-text depth="3" class="modebar-label">ROI</n-text>
-        <n-input-number
-          :value="eff[0]"
-          :show-button="false"
-          :disabled="!hasImage"
-          placeholder="x"
-          size="small"
-          class="modebar-num"
-          title="ROI x"
-          @update:value="v => setRoiField(0, v)"
-        />
-        <n-input-number
-          :value="eff[1]"
-          :show-button="false"
-          :disabled="!hasImage"
-          placeholder="y"
-          size="small"
-          class="modebar-num"
-          title="ROI y"
-          @update:value="v => setRoiField(1, v)"
-        />
-        <n-input-number
-          :value="eff[2]"
-          :show-button="false"
-          :disabled="!hasImage"
-          placeholder="w"
-          size="small"
-          class="modebar-num"
-          title="ROI width"
-          @update:value="v => setRoiField(2, v)"
-        />
-        <n-input-number
-          :value="eff[3]"
-          :show-button="false"
-          :disabled="!hasImage"
-          placeholder="h"
-          size="small"
-          class="modebar-num"
-          title="ROI height"
-          @update:value="v => setRoiField(3, v)"
-        />
-        <Tooltip trigger="hover">
-          <template #trigger>
-            <span style="display: inline-flex">
-              <n-button size="tiny" quaternary :disabled="!hasRoi" @click="controlSt.cropCeil()">
-                {{ t('maa.crop.more.ceil') }}
-              </n-button>
-            </span>
-          </template>
-          {{ t('maa.crop.modebar.ceil') }}
-        </Tooltip>
-        <Tooltip trigger="hover">
-          <template #trigger>
-            <span style="display: inline-flex">
-              <n-button size="tiny" quaternary :disabled="!hasRoi" @click="controlSt.cropBound()">
-                {{ t('maa.crop.more.bound') }}
-              </n-button>
-            </span>
-          </template>
-          {{ t('maa.crop.modebar.bound') }}
-        </Tooltip>
-        <Tooltip trigger="hover">
-          <template #trigger>
-            <span style="display: inline-flex">
-              <n-button
-                size="tiny"
-                quaternary
-                :disabled="!hasRoi && !controlSt.roiUndo.value"
-                @click="controlSt.roiUndo.value ? controlSt.undoClearRoi() : controlSt.clearRoi()"
-              >
-                {{
-                  controlSt.roiUndo.value
-                    ? t('maa.crop.modebar.undo-clear')
-                    : t('maa.crop.modebar.clear')
-                }}
-              </n-button>
-            </span>
-          </template>
-          {{
-            controlSt.roiUndo.value
-              ? t('maa.crop.modebar.undo-tip')
-              : t('maa.crop.modebar.clear-tip')
-          }}
-        </Tooltip>
-        <n-button v-if="roiMode" size="tiny" secondary @click="exitMode()">
-          {{ t('maa.crop.overlay.mode-exit') }}
-        </n-button>
-      </n-flex>
+        <n-flex align="center" :size="6" class="modebar-row">
+          <n-text depth="3" class="modebar-label">ROI</n-text>
+          <n-input-number
+            :value="eff[0]"
+            :show-button="false"
+            :disabled="!hasImage"
+            placeholder="x"
+            size="small"
+            class="modebar-num"
+            title="ROI x"
+            @update:value="v => setRoiField(0, v)"
+          />
+          <n-input-number
+            :value="eff[1]"
+            :show-button="false"
+            :disabled="!hasImage"
+            placeholder="y"
+            size="small"
+            class="modebar-num"
+            title="ROI y"
+            @update:value="v => setRoiField(1, v)"
+          />
+          <n-input-number
+            :value="eff[2]"
+            :show-button="false"
+            :disabled="!hasImage"
+            placeholder="w"
+            size="small"
+            class="modebar-num"
+            title="ROI width"
+            @update:value="v => setRoiField(2, v)"
+          />
+          <n-input-number
+            :value="eff[3]"
+            :show-button="false"
+            :disabled="!hasImage"
+            placeholder="h"
+            size="small"
+            class="modebar-num"
+            title="ROI height"
+            @update:value="v => setRoiField(3, v)"
+          />
+          <Tooltip trigger="hover">
+            <template #trigger>
+              <span style="display: inline-flex">
+                <n-button size="tiny" quaternary :disabled="!hasRoi" @click="controlSt.cropCeil()">
+                  {{ t('maa.crop.modebar.ceil-short') }}
+                </n-button>
+              </span>
+            </template>
+            {{ t('maa.crop.modebar.ceil') }}
+          </Tooltip>
+          <Tooltip trigger="hover">
+            <template #trigger>
+              <span style="display: inline-flex">
+                <n-button size="tiny" quaternary :disabled="!hasRoi" @click="controlSt.cropBound()">
+                  {{ t('maa.crop.modebar.bound-short') }}
+                </n-button>
+              </span>
+            </template>
+            {{ t('maa.crop.modebar.bound') }}
+          </Tooltip>
+          <Tooltip trigger="hover">
+            <template #trigger>
+              <span style="display: inline-flex">
+                <n-button
+                  size="tiny"
+                  quaternary
+                  :disabled="!hasRoi && !controlSt.roiUndo.value"
+                  @click="controlSt.roiUndo.value ? controlSt.undoClearRoi() : controlSt.clearRoi()"
+                >
+                  {{
+                    controlSt.roiUndo.value
+                      ? t('maa.crop.modebar.undo-clear')
+                      : t('maa.crop.modebar.clear')
+                  }}
+                </n-button>
+              </span>
+            </template>
+            {{
+              controlSt.roiUndo.value
+                ? t('maa.crop.modebar.undo-tip')
+                : t('maa.crop.modebar.clear-tip')
+            }}
+          </Tooltip>
+          <n-button v-if="roiMode" size="tiny" secondary @click="exitMode()">
+            {{ t('maa.crop.overlay.mode-exit') }}
+          </n-button>
+        </n-flex>
+      </div>
     </template>
 
     <!-- 涂绿：撤销笔画 / 清除 -->
     <template v-else-if="mode === 'mask'">
-      <n-flex align="center" :size="8" :wrap="false">
+      <n-flex align="center" :size="8" class="modebar-row">
         <n-text class="modebar-mode">{{ modeName }}</n-text>
         <n-button size="tiny" :disabled="!hasUndoStroke" @click="greenMaskSt.undo()">
           {{ t('maa.crop.modebar.undo-stroke') }}
@@ -177,7 +179,7 @@ const lassoDrawing = computed(() => subjectSelectSt.drawing.value)
 
     <!-- 圈选主体：只有退出 -->
     <template v-else-if="mode === 'lasso'">
-      <n-flex align="center" :size="8" :wrap="false">
+      <n-flex align="center" :size="8" class="modebar-row">
         <n-text class="modebar-mode">{{ modeName }}</n-text>
         <n-text v-if="lassoDrawing" depth="3" class="modebar-label">
           {{ t('maa.crop.modebar.lasso-drawing') }}
@@ -190,7 +192,7 @@ const lassoDrawing = computed(() => subjectSelectSt.drawing.value)
 
     <!-- 取色：采样数 + 清空 -->
     <template v-else>
-      <n-flex align="center" :size="8" :wrap="false">
+      <n-flex align="center" :size="8" class="modebar-row">
         <n-text class="modebar-mode">{{ modeName }}</n-text>
         <n-text depth="3" class="modebar-label">
           {{ t('maa.crop.pick.badge', `${sampleCount}`) }}
@@ -210,9 +212,27 @@ const lassoDrawing = computed(() => subjectSelectSt.drawing.value)
 .modebar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  row-gap: 4px;
   min-height: 30px;
   padding: 2px 10px;
   border-top: 1px solid var(--vscode-editorWidget-border, var(--vscode-panel-border, transparent));
+}
+
+/* 说明文字单独占一行，ROI 编辑行整体另起一行（避免文字后面接着挤半个 ROI 组） */
+.modebar-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+/* 英文等长语言下这一行会超出画布宽度：允许在行内换行，而不是被裁掉/压到侧栏上 */
+.modebar-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  row-gap: 4px;
 }
 
 .modebar-label {

@@ -393,34 +393,39 @@ function resetFloatHeight() {
             :style="{ width: `${panelWidth}px` }"
           >
             <div class="crop-side-tabs">
-              <button
-                v-for="tab in panelTabs"
-                :key="tab.key"
-                class="crop-side-tab"
-                :class="{ 'is-active': sidePanel === tab.key }"
-                @click="openPanel(tab.key)"
-              >
-                {{ t(tab.label) }}
-              </button>
-              <div style="flex: 1"></div>
-              <Tooltip trigger="hover">
-                <template #trigger>
-                  <button class="crop-side-tab crop-side-collapse" @click="panelFloat = true">
-                    <n-icon
-                      ><picture-in-picture-alt-outlined></picture-in-picture-alt-outlined
-                    ></n-icon>
-                  </button>
-                </template>
-                {{ t('maa.crop.side.float') }}
-              </Tooltip>
-              <Tooltip trigger="hover">
-                <template #trigger>
-                  <button class="crop-side-tab crop-side-collapse" @click="collapsePanel()">
-                    <n-icon><keyboard-arrow-right-outlined></keyboard-arrow-right-outlined></n-icon>
-                  </button>
-                </template>
-                {{ t('maa.crop.side.collapse') }}
-              </Tooltip>
+              <div class="crop-side-tablist">
+                <button
+                  v-for="tab in panelTabs"
+                  :key="tab.key"
+                  class="crop-side-tab"
+                  :class="{ 'is-active': sidePanel === tab.key }"
+                  @click="openPanel(tab.key)"
+                >
+                  {{ t(tab.label) }}
+                </button>
+              </div>
+              <div class="crop-side-tab-actions">
+                <Tooltip trigger="hover">
+                  <template #trigger>
+                    <button class="crop-side-tab crop-side-collapse" @click="panelFloat = true">
+                      <n-icon
+                        ><picture-in-picture-alt-outlined></picture-in-picture-alt-outlined
+                      ></n-icon>
+                    </button>
+                  </template>
+                  {{ t('maa.crop.side.float') }}
+                </Tooltip>
+                <Tooltip trigger="hover">
+                  <template #trigger>
+                    <button class="crop-side-tab crop-side-collapse" @click="collapsePanel()">
+                      <n-icon
+                        ><keyboard-arrow-right-outlined></keyboard-arrow-right-outlined
+                      ></n-icon>
+                    </button>
+                  </template>
+                  {{ t('maa.crop.side.collapse') }}
+                </Tooltip>
+              </div>
             </div>
             <n-scrollbar class="crop-side-scroll">
               <test-panel v-show="sidePanel === 'test'"></test-panel>
@@ -617,11 +622,30 @@ function resetFloatHeight() {
 
 .crop-side-tabs {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 2px;
   padding: 4px 4px 0 4px;
   border-bottom: 1px solid
     var(--vscode-editorWidget-border, var(--vscode-panel-border, transparent));
+}
+
+/* 长语言（如英文）标签放不下时换行到第二排，保证六个面板入口都能看到、不用横向滚动 */
+.crop-side-tablist {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  row-gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.crop-side-tab-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  padding-top: 2px;
 }
 
 .crop-side-tab {
@@ -635,6 +659,7 @@ function resetFloatHeight() {
   border-radius: 4px 4px 0 0;
   border-bottom: 2px solid transparent;
   white-space: nowrap;
+  flex: 0 0 auto;
 }
 
 .crop-side-tab:hover {

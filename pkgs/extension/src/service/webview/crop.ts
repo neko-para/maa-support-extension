@@ -120,6 +120,57 @@ function scheduleReleaseRecoSession() {
   }, 500)
 }
 
+async function fileExists(uri: vscode.Uri) {
+  try {
+    await vscode.workspace.fs.stat(uri)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** 同目录里找一个没被占用的 `名字 (2).png` */
+async function uniqueSavePath(uri: vscode.Uri): Promise<vscode.Uri> {
+  const dir = vscode.Uri.joinPath(uri, '..')
+  const ext = path.extname(uri.fsPath)
+  const stem = path.basename(uri.fsPath, ext)
+  for (let i = 2; i < 1000; i += 1) {
+    const candidate = vscode.Uri.joinPath(dir, `${stem} (${i})${ext}`)
+    if (!(await fileExists(candidate))) {
+      return candidate
+    }
+  }
+  return uri
+}
+
+/**
+ * 目标文件已存在时先问一次：重裁同一模板更新图是常规流程，所以「替换」是默认动作，
+ * 「保留两者」走自动序号后缀。用户关掉对话框返回 null，调用方按取消处理。
+ */
+async function resolveSavePath(uri: vscode.Uri): Promise<vscode.Uri | null> {
+  if (!(await fileExists(uri))) {
+    return uri
+  }
+  const replace = t('maa.crop.save.overwrite.replace')
+  const keepBoth = t('maa.crop.save.overwrite.keep-both')
+  const picked = await vscode.window.showWarningMessage(
+    t('maa.crop.save.overwrite.title', path.basename(uri.fsPath)),
+    {
+      modal: true,
+      detail: t('maa.crop.save.overwrite.detail')
+    },
+    replace,
+    keepBoth
+  )
+  if (picked === replace) {
+    return uri
+  }
+  if (picked === keepBoth) {
+    return uniqueSavePath(uri)
+  }
+  return null
+}
+
 export class WebviewCropPanel extends WebviewPanelProvider<CropHostToWeb, CropWebToHost> {
   ipc: IpcType
   private configChangedDisposable: vscode.Disposable
@@ -386,12 +437,19 @@ export class WebviewCropPanel extends WebviewPanelProvider<CropHostToWeb, CropWe
             this.response(data.seq, null)
             break
           }
-          const resultPath = vscode.Uri.joinPath(
-            targetDir,
-            stateService.state.cropSettings?.saveAddRoiInfo
-              ? `${name}__${data.roi.join('_')}__${data.expandRoi.join('_')}.png`
-              : `${name}.png`
+          const resultPath = await resolveSavePath(
+            vscode.Uri.joinPath(
+              targetDir,
+              stateService.state.cropSettings?.saveAddRoiInfo
+                ? `${name}__${data.roi.join('_')}__${data.expandRoi.join('_')}.png`
+                : `${name}.png`
+            )
           )
+          if (!resultPath) {
+            // 用户取消覆盖：与「取消命名」一样安静返回，不弹错误
+            this.response(data.seq, null)
+            break
+          }
           await vscode.workspace.fs.writeFile(resultPath, finalImage)
           const relativePath = this.templateRelativePath(resultPath)
           if (relativePath) {

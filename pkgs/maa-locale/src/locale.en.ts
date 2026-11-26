@@ -167,6 +167,11 @@ export default {
   'maa.crop.ocr.failure.failed': 'OCR recognition failed, see the Maa output',
   'maa.crop.template.failure.failed': 'Template matching failed, see the Maa output',
   'maa.crop.save.failure.failed': 'Save failed: {0}',
+  'maa.crop.save.overwrite.title': 'A file with the same name already exists: {0}',
+  'maa.crop.save.overwrite.detail':
+    '"Replace" overwrites the existing image, which is the usual way to update a template; "Keep both" saves a copy with a numeric suffix.',
+  'maa.crop.save.overwrite.replace': 'Replace',
+  'maa.crop.save.overwrite.keep-both': 'Keep both',
   'maa.crop.reco.failure.no-agent':
     'The node uses Custom recognition but no agent is available: {0}. Check the agent declaration in interface.json and make sure the agent executable is built',
   'maa.crop.reco.failure.unregistered': 'The agent did not register these Custom recognitions: {0}',

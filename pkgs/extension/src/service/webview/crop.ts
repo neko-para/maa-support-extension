@@ -143,16 +143,21 @@ async function uniqueSavePath(uri: vscode.Uri): Promise<vscode.Uri> {
   return uri
 }
 
+/** 本次会话内不再询问覆盖（面板重开也会记住，进程重启才复位） */
+let overwriteSilently = false
+
 /**
  * 目标文件已存在时先问一次：重裁同一模板更新图是常规流程，所以「替换」是默认动作，
- * 「保留两者」走自动序号后缀。用户关掉对话框返回 null，调用方按取消处理。
+ * 「保留两者」走自动序号后缀，「替换，本次不再询问」把后续保存都变成直接覆盖。
+ * 用户关掉对话框返回 null，调用方按取消处理。
  */
 async function resolveSavePath(uri: vscode.Uri): Promise<vscode.Uri | null> {
-  if (!(await fileExists(uri))) {
+  if (overwriteSilently || !(await fileExists(uri))) {
     return uri
   }
   const replace = t('maa.crop.save.overwrite.replace')
   const keepBoth = t('maa.crop.save.overwrite.keep-both')
+  const replaceAlways = t('maa.crop.save.overwrite.replace-always')
   const picked = await vscode.window.showWarningMessage(
     t('maa.crop.save.overwrite.title', path.basename(uri.fsPath)),
     {
@@ -160,8 +165,13 @@ async function resolveSavePath(uri: vscode.Uri): Promise<vscode.Uri | null> {
       detail: t('maa.crop.save.overwrite.detail')
     },
     replace,
-    keepBoth
+    keepBoth,
+    replaceAlways
   )
+  if (picked === replaceAlways) {
+    overwriteSilently = true
+    return uri
+  }
   if (picked === replace) {
     return uri
   }

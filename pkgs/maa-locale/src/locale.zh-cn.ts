@@ -159,9 +159,10 @@ export default {
   'maa.crop.save.failure.failed': '保存失败：{0}',
   'maa.crop.save.overwrite.title': '目标目录已有同名文件：{0}',
   'maa.crop.save.overwrite.detail':
-    '「替换」覆盖已有图片（更新同名模板的常规做法）；「保留两者」自动加序号后缀另存一张。',
+    '「替换」覆盖已有图片（更新同名模板的常规做法）；「保留两者」自动加序号后缀另存一张；选「替换，本次不再询问」后本次会话都不再弹这个提示。',
   'maa.crop.save.overwrite.replace': '替换',
   'maa.crop.save.overwrite.keep-both': '保留两者',
+  'maa.crop.save.overwrite.replace-always': '替换，本次不再询问',
   'maa.crop.reco.failure.no-agent':
     '节点使用了 Custom 识别，但没有可启动的 agent：{0}。请检查 interface.json 的 agent 声明，并确认 agent 可执行体已构建',
   'maa.crop.reco.failure.unregistered': 'agent 未注册这些 Custom 识别：{0}',

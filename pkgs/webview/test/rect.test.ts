@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { extractRect } from '../src/crop/utils/rect.ts'
+import { applyOffset, extractRect, rectOffset } from '../src/crop/utils/rect.ts'
 
 test('四元组：括号内或整段是数字列表', () => {
   assert.deepEqual(extractRect('[100, 200, 30, 40]'), [100, 200, 30, 40])
@@ -31,4 +31,26 @@ test('数字个数不是 2 或 4 时返回 null', () => {
   assert.equal(extractRect('[100]'), null)
   assert.equal(extractRect('[1, 2, 3]'), null)
   assert.equal(extractRect('[1, 2, 3, 4, 5]'), null)
+})
+
+test('偏移换算：MaaFW 四值分别相减', () => {
+  const base: [number, number, number, number] = [100, 200, 30, 40]
+  const target: [number, number, number, number] = [130, 220, 60, 80]
+  assert.deepEqual(rectOffset(base, target, false), [30, 20, 30, 40])
+  assert.deepEqual(applyOffset(base, [30, 20, 30, 40], false), target)
+})
+
+test('偏移换算：MAA rectMove 位置相对、尺寸绝对', () => {
+  const base: [number, number, number, number] = [100, 200, 30, 40]
+  const target: [number, number, number, number] = [130, 220, 60, 80]
+  assert.deepEqual(rectOffset(base, target, true), [30, 20, 60, 80])
+  assert.deepEqual(applyOffset(base, [30, 20, 60, 80], true), target)
+})
+
+test('偏移换算：改偏移能还原目标区域（两种语义互逆）', () => {
+  const base: [number, number, number, number] = [0, 0, 100, 50]
+  for (const absoluteSize of [false, true]) {
+    const target = applyOffset(base, [10, -5, 20, 30], absoluteSize)
+    assert.deepEqual(rectOffset(base, target, absoluteSize), [10, -5, 20, 30])
+  }
 })

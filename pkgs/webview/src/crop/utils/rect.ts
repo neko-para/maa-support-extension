@@ -40,3 +40,24 @@ export function extractRect(text: string): maa.Rect | null {
   }
   return nums as maa.Rect
 }
+
+/**
+ * 由基准区域和目标区域求偏移。
+ *
+ * `absoluteSize` 为 true 时是 MAA `rectMove` 的语义：位置相对基准、尺寸取目标自己的；
+ * 否则是 MaaFW `roi_offset` / `target_offset` 的语义：四个值分别相减。
+ */
+export function rectOffset(base: maa.Rect, target: maa.Rect, absoluteSize: boolean): maa.Rect {
+  const [bx, by, bw, bh] = base
+  const [tx, ty, tw, th] = target
+  return absoluteSize ? [tx - bx, ty - by, tw, th] : [tx - bx, ty - by, tw - bw, th - bh]
+}
+
+/** rectOffset 的逆运算：由基准区域和偏移还原目标区域 */
+export function applyOffset(base: maa.Rect, offset: maa.Rect, absoluteSize: boolean): maa.Rect {
+  const [bx, by, bw, bh] = base
+  const [dx, dy, third, fourth] = offset
+  return absoluteSize
+    ? [bx + dx, by + dy, third, fourth]
+    : [bx + dx, by + dy, bw + third, bh + fourth]
+}

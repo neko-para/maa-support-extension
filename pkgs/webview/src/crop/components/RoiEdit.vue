@@ -11,6 +11,8 @@ const props = defineProps<{
   value?: maa.Rect
   readonly?: boolean
   hideUse?: boolean
+  /** 额外给一个「取当前 ROI」按钮，把画布上的选区填进来 */
+  fromRoi?: boolean
   label?: string
 }>()
 
@@ -55,6 +57,10 @@ function copy() {
 async function paste() {
   cache.value = await controlSt.readClipboard()
 }
+
+function useCurrentRoi() {
+  cache.value = JSON.stringify(controlSt.cropBox.value.ceiled().flat())
+}
 </script>
 
 <template>
@@ -70,6 +76,10 @@ async function paste() {
 
     <n-button v-if="!readonly" @click="paste" size="small">
       {{ t('maa.crop.paste') }}
+    </n-button>
+
+    <n-button v-if="fromRoi && !readonly" @click="useCurrentRoi" size="small">
+      {{ t('maa.crop.roi-calc.from-roi') }}
     </n-button>
 
     <n-button v-if="!hideUse" @click="use" size="small" :disabled="!extracted">

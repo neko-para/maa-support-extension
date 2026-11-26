@@ -358,7 +358,17 @@ export default {
     'Written into the image; Ignore green is now on for template matching',
   'maa.crop.tools.green-mask-source': 'image has green mask',
   'maa.crop.tools.roi-offset': 'ROI Math',
-  'maa.crop.roi-calc.hint': 'Add or subtract two ROIs, handy for working out relative offsets',
+  'maa.crop.roi-calc.hint': 'Base area + offset = target area; edit any two and the third follows',
+  'maa.crop.roi-calc.base': 'Base area',
+  'maa.crop.roi-calc.target': 'Target area',
+  'maa.crop.roi-calc.offset': 'Offset',
+  'maa.crop.roi-calc.from-roi': 'Use current ROI',
+  'maa.crop.roi-calc.hint-target': 'Target area pastes into target / begin / end',
+  'maa.crop.roi-calc.hint-target-maa': 'Target area pastes into specificRect',
+  'maa.crop.roi-calc.hint-offset':
+    'Offset pastes into roi_offset / target_offset (same value, all four added)',
+  'maa.crop.roi-calc.hint-offset-maa':
+    'rectMove: position relative to the recognized box, size absolute',
   'maa.crop.tooltip.screencap': 'Capture the screen of the connected device',
   'maa.crop.tooltip.upload': 'Open a PNG image from disk',
   'maa.crop.tooltip.download':

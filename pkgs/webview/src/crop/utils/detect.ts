@@ -34,8 +34,19 @@ export function detectCorner(box: Box, pos: Pos, thres = 4): CornerType | null {
 }
 
 export function detectEdge(box: Box, pos: Pos, thres = 4): EdgeType | null {
+  // 垂直距离和沿边跨度都要判：只判前者的话，与上/下边界同高的任意 x
+  // 都会命中那条边，框外左右两侧也能拖出改高度的光标
+  const lt = box.lt
+  const rb = box.rb
   for (const edge of edges) {
-    if (Math.abs(pos[edgeSide[edge]] - box[edge]) < thres) {
+    if (Math.abs(pos[edgeSide[edge]] - box[edge]) >= thres) {
+      continue
+    }
+    const withinSpan =
+      edgeSide[edge] === 'x'
+        ? pos.y >= lt.y - thres && pos.y <= rb.y + thres
+        : pos.x >= lt.x - thres && pos.x <= rb.x + thres
+    if (withinSpan) {
       return edge
     }
   }

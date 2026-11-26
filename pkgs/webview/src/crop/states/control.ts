@@ -10,6 +10,7 @@ import {
   edgeSide,
   resizeCursor
 } from '../utils/detect'
+import { extractRect } from '../utils/rect'
 import * as greenMaskSt from './greenMask'
 import * as imageSt from './image'
 import { exitMode, mode, setMode } from './mode'
@@ -518,14 +519,6 @@ export function requestRoiExpand(): maa.Rect {
   return cropBoxExpand.value.ceiled().flat()
 }
 
-export function extractRect(text: string): [number, number, number, number] | null {
-  const nums = [...text.matchAll(/-?\d+/g)].map(m => parseInt(m[0])).filter(x => !isNaN(x))
-  if (nums.length !== 4) {
-    return null
-  }
-  return nums as [number, number, number, number]
-}
-
 export function roiText() {
   return JSON.stringify(cropBox.value.ceiled().flat())
 }
@@ -558,12 +551,15 @@ export function copyRoiField() {
   writeClipboard(roiFieldText())
 }
 
+/** 从剪贴板取 ROI 写入选区；返回是否真的写入了（`[x, y]` 按 1×1 处理） */
 export async function pasteRoi() {
   const pb = await readClipboard()
   const rect = extractRect(pb)
-  if (rect) {
-    cropBox.value.set(Pos.from(rect[0], rect[1]), Size.from(rect[2], rect[3]))
+  if (!rect) {
+    return false
   }
+  cropBox.value.set(Pos.from(rect[0], rect[1]), Size.from(rect[2], rect[3]))
+  return true
 }
 
 export function roiExpandText() {

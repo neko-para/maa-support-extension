@@ -5,6 +5,7 @@ import { computed, ref, watch } from 'vue'
 import { t } from '../../utils/locale'
 import * as controlSt from '../states/control'
 import { Box, Pos, Size } from '../utils/2d'
+import { extractRect } from '../utils/rect'
 
 const props = defineProps<{
   value?: maa.Rect
@@ -19,7 +20,7 @@ const emits = defineEmits<{
 
 const cache = ref<string>('[]')
 const extracted = computed(() => {
-  return controlSt.extractRect(cache.value)
+  return extractRect(cache.value)
 })
 watch(
   () => props.value,

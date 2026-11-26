@@ -23,6 +23,13 @@ const hasRoi = computed(() => {
   return Math.abs(size.w) > 0 && Math.abs(size.h) > 0
 })
 
+/** 粘贴 ROI：二元组按 1×1 处理；粘完把选区挪进视野，否则准星可能落在画布外 */
+async function pasteRoi() {
+  if (await controlSt.pasteRoi()) {
+    canvasSt.ensureRoiVisible()
+  }
+}
+
 // 低频动作收进「更多」：新手不被一排同权重按钮淹没，熟练用户两步也能到达
 const moreOptions = computed<DropdownOption[]>(() => [
   { key: 'copy-field', label: t('maa.crop.more.copy-field') },
@@ -141,12 +148,7 @@ const shortcuts = computed(() => [
       ></copy-chip>
       <Tooltip trigger="hover">
         <template #trigger>
-          <n-button
-            size="small"
-            quaternary
-            :aria-label="t('maa.crop.paste')"
-            @click="controlSt.pasteRoi()"
-          >
+          <n-button size="small" quaternary :aria-label="t('maa.crop.paste')" @click="pasteRoi()">
             <template #icon>
               <n-icon><content-paste-outlined></content-paste-outlined></n-icon>
             </template>

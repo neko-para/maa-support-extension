@@ -27,6 +27,12 @@ import * as subjectSelectSt from './subjectSelect'
 export const size = ref<Size>(Size.from(0, 0))
 let dashOffset = 0
 
+/** ROI 的视图尺寸小于这个值（屏幕像素）时按「点」画准星 */
+const POINT_MARKER_THRESHOLD = 4
+/** 准星臂长与中心点半径（屏幕像素），不随缩放变化 */
+const POINT_MARKER_ARM = 8
+const POINT_MARKER_DOT = 2.5
+
 /** 把整张图像居中完整放进画布；小图保持原始尺寸不放大 */
 export function fitViewport() {
   const img = imageSt.size.value
@@ -267,6 +273,73 @@ function drawLoupe(ctx: CanvasRenderingContext2D) {
   ctx.restore()
 }
 
+/**
+ * 1×1 的 ROI 在画布上不足一个屏幕像素，按框画等于看不见。
+ * 视图尺寸过小时改画十字准星（白底 + 红线 + 中心点），
+ * 保证粘进来的 `[x, y]` 点能定位；把 w/h 调大就自然变回普通框。
+ */
+function drawPointMarker(ctx: CanvasRenderingContext2D) {
+  const box = controlSt.cropBoxInView.value
+  const w = Math.abs(box.size.w)
+  const h = Math.abs(box.size.h)
+  // 空 ROI（清空后）不画；只有两个方向都小到看不见才当点处理
+  if (w <= 0 || h <= 0 || w >= POINT_MARKER_THRESHOLD || h >= POINT_MARKER_THRESHOLD) {
+    return
+  }
+
+  const lt = box.lt
+  const rb = box.rb
+  const cx = (lt.x + rb.x) / 2
+  const cy = (lt.y + rb.y) / 2
+  const arm = POINT_MARKER_ARM
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.moveTo(cx - arm, cy)
+  ctx.lineTo(cx + arm, cy)
+  ctx.moveTo(cx, cy - arm)
+  ctx.lineTo(cx, cy + arm)
+  // 白色打底 + 红线覆盖：深浅背景上都分得清
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'
+  ctx.lineWidth = 4
+  ctx.stroke()
+  ctx.strokeStyle = '#f03e3e'
+  ctx.lineWidth = 2
+  ctx.stroke()
+
+  ctx.beginPath()
+  ctx.arc(cx, cy, POINT_MARKER_DOT, 0, Math.PI * 2)
+  ctx.fillStyle = '#f03e3e'
+  ctx.fill()
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'
+  ctx.lineWidth = 1
+  ctx.stroke()
+  ctx.restore()
+}
+
+/**
+ * 把 ROI 移进视野：已经在视野内就不动，避免粘贴时画面乱跳。
+ * 粘进来的坐标常常来自别处，不挪视野的话准星可能落在画布外。
+ */
+export function ensureRoiVisible(pad = 16) {
+  const view = size.value
+  const box = controlSt.cropBoxInView.value
+  if (view.w <= 0 || view.h <= 0) {
+    return
+  }
+
+  const lt = box.lt
+  const rb = box.rb
+  if (lt.x >= pad && lt.y >= pad && rb.x <= view.w - pad && rb.y <= view.h - pad) {
+    return
+  }
+
+  const vp = controlSt.viewport.value
+  vp.offset = vp.offset.add(
+    Size.from(view.w / 2 - (lt.x + rb.x) / 2, view.h / 2 - (lt.y + rb.y) / 2)
+  )
+}
+
 export function draw(ctx: CanvasRenderingContext2D) {
   ctx.reset()
 
@@ -470,6 +543,8 @@ export function draw(ctx: CanvasRenderingContext2D) {
     ctx.fillRect(...controlSt.cropBoxInView.value.flat())
   }
   ctx.restore()
+
+  drawPointMarker(ctx)
 
   ctx.save()
   ctx.globalAlpha = settingsSt.helperAxesOpacity.eff

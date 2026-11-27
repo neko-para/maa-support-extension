@@ -18,6 +18,14 @@ test('二元组按 1×1 归一', () => {
   assert.deepEqual(extractRect('[-3,-4]'), [-3, -4, 1, 1])
 })
 
+test('括号里的绝对坐标只是注解，丢掉后照常解析', () => {
+  assert.deepEqual(extractRect('150 (150), 46 (646), 162, 71'), [150, 46, 162, 71])
+  assert.deepEqual(extractRect('150(150),46(646),162,71'), [150, 46, 162, 71])
+  assert.deepEqual(extractRect('[150 (150), 46 (646), 162, 71]'), [150, 46, 162, 71])
+  // 点写法不能被当成注解吃掉
+  assert.deepEqual(extractRect('(100, 200)'), [100, 200, 1, 1])
+})
+
 test('带数字但不成组的文本不再误认', () => {
   assert.equal(extractRect('1920x1080'), null)
   assert.equal(extractRect('crop_20260101_120030'), null)

@@ -205,7 +205,7 @@ export default {
   'maa.crop.help.move-roi': '移动 / 调整 ROI',
   'maa.crop.help.wheel': '滚轮',
   'maa.crop.help.zoom': '缩放画布',
-  'maa.crop.help.middle-drag': 'Ctrl / 中键拖拽',
+  'maa.crop.help.middle-drag': '空格 / 中键拖拽',
   'maa.crop.help.pan': '平移画布',
   'maa.crop.help.esc': '退出当前模式；没有模式时清空 ROI（可撤销）',
   'maa.crop.help.run-test': '运行识别测试',

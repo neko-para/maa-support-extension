@@ -91,7 +91,7 @@ function toggle(m: modeSt.CropMode) {
 const shortcuts = computed(() => [
   ['V / R / P / S / M', t('maa.crop.help.mode-keys')],
   [t('maa.crop.help.drag-roi'), t('maa.crop.help.move-roi')],
-  ['Ctrl + ' + t('maa.crop.help.drag'), t('maa.crop.help.pan')],
+  ['Ctrl + ' + t('maa.crop.help.drag'), t('maa.crop.help.new-roi')],
   [t('maa.crop.help.wheel'), t('maa.crop.help.zoom')],
   [t('maa.crop.help.middle-drag'), t('maa.crop.help.pan')],
   ['[ / ]', t('maa.crop.help.brush-size')],

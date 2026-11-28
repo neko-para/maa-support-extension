@@ -284,15 +284,16 @@ export function onPointerDown(event: PointerEvent) {
     return
   }
 
-  if (event.ctrlKey || spacePan.value) {
-    // Ctrl + 拖拽或按住空格 + 拖拽 = 平移：高频操作（框选）不需要修饰键，避免误触取景移动
+  if (spacePan.value || (event.ctrlKey && mode.value === 'roi')) {
+    // 按住空格 + 拖拽 = 平移；框选模式下 Ctrl + 拖拽同样平移（该模式的裸拖拽已用于框选）
     viewportDrag.value.down(mp, viewport.value.offset, event)
     cursor.value = 'grab'
     return
   }
 
-  if (mode.value === 'roi') {
+  if (mode.value === 'roi' || event.ctrlKey) {
     // 「框选 ROI」模式：任何拖拽都创建新选区，不区分图像内外
+    // 指针模式下 Ctrl + 拖拽临时新建 ROI，松手仍留在指针模式，免去 R / V 来回切换
     cropBoxDrag.value.down(mp, mp, event, viewport.value)
     cursor.value = 'crosshair'
     return
@@ -423,7 +424,8 @@ export function onPointerMove(event: PointerEvent) {
       pickSt.picking.value ||
       pickSt.selecting.value ||
       mode.value === 'roi' ||
-      greenMaskSt.drawing.value
+      greenMaskSt.drawing.value ||
+      (mode.value === 'pointer' && event.ctrlKey)
     ) {
       cursor.value = 'crosshair'
     } else {

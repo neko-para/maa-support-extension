@@ -215,7 +215,7 @@ export default {
   'maa.crop.help.move-roi': 'Move / resize ROI',
   'maa.crop.help.wheel': 'Wheel',
   'maa.crop.help.zoom': 'Zoom',
-  'maa.crop.help.middle-drag': 'Ctrl / middle-drag',
+  'maa.crop.help.middle-drag': 'Space / middle-drag',
   'maa.crop.help.pan': 'Pan',
   'maa.crop.help.esc': 'Exit the current mode; clears the ROI when no mode is active (undoable)',
   'maa.crop.help.run-test': 'Run recognition test',

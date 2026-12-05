@@ -17,6 +17,10 @@ const minimumMaaVersion = '5.5.0'
 // 本插件使用的 LinuxController API（LinuxScreencapMethod / find_gamescope_instances 等）
 // 自 MaaFramework 5.13.0-beta.3 起提供
 export const linuxControllerMinimumMaaVersion = '5.13.0-beta.3'
+// 本插件使用的 IOSController 自 MaaFramework 5.16.0 起提供
+export const iosControllerMinimumMaaVersion = '5.16.0'
+// MacOSController / MacOSScreencapMethod / MacOSInputMethod 自 MaaFramework 5.10.0 起提供
+export const macosControllerMinimumMaaVersion = '5.10.0'
 
 function fixMinimumVersion(ver: string) {
   if (semVerCompare(ver, minimumMaaVersion) === -1) {

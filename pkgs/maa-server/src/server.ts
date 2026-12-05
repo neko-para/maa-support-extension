@@ -8,6 +8,8 @@ import {
   agentStopped,
   destroyInstance,
   findGamescopeInstances,
+  findIosDevices,
+  findMacosWindows,
   findWlrCompositor,
   getActDetail,
   getKnownTasks,
@@ -79,6 +81,26 @@ export async function initServer() {
             UInput: 2,
             Libei: 4
           },
+          // IOS 控制器自 5.16.0、MacOS 控制器自 5.10.0 起可用；更旧的 binding
+          // 不导出这些常量表，这里回退到 MaaDef.h 的固定数值，保证 host 侧常量表形状完整
+          IOSScreencapMethod: maa.IOSScreencapMethod ?? {
+            Stream: '1',
+            ScreenshotService: '2',
+            All: '18446744073709551615',
+            Default: '18446744073709551615'
+          },
+          IOSConnectionMethod: maa.IOSConnectionMethod ?? {
+            Auto: 0,
+            USB: 1,
+            WiFi: 2
+          },
+          MacOSScreencapMethod: maa.MacOSScreencapMethod ?? {
+            ScreenCaptureKit: '1'
+          },
+          MacOSInputMethod: maa.MacOSInputMethod ?? {
+            GlobalEvent: '1',
+            PostToPid: '2'
+          },
           Global: {
             version_from_macro: maa.Global.version_from_macro,
             version: maa.Global.version
@@ -107,6 +129,8 @@ export async function initServer() {
       }
       ipc.refreshGamescope = findGamescopeInstances
       ipc.refreshWlrCompositor = findWlrCompositor
+      ipc.refreshIos = findIosDevices
+      ipc.refreshMacos = findMacosWindows
       ipc.postTask = postTask
       ipc.postStop = postStop
       ipc.getKnownTasks = getKnownTasks

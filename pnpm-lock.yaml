@@ -75,8 +75,8 @@ importers:
         specifier: ^1.6.0
         version: 1.6.1
       '@maaxyz/maa-node':
-        specifier: 5.13.0
-        version: 5.13.0
+        specifier: 5.16.1
+        version: 5.16.1
       '@nekosu/maa-locale':
         specifier: workspace:*
         version: link:../maa-locale
@@ -184,8 +184,8 @@ importers:
         version: 3.3.1
     devDependencies:
       '@maaxyz/maa-node':
-        specifier: 5.13.0
-        version: 5.13.0
+        specifier: 5.16.1
+        version: 5.16.1
       '@tsconfig/node24':
         specifier: ^24.0.4
         version: 24.0.6
@@ -224,8 +224,8 @@ importers:
         version: 8.2.1
     devDependencies:
       '@maaxyz/maa-node':
-        specifier: 5.13.0
-        version: 5.13.0
+        specifier: 5.16.1
+        version: 5.16.1
       '@tsconfig/node24':
         specifier: ^24.0.4
         version: 24.0.6
@@ -252,8 +252,8 @@ importers:
         version: 8.2.1
     devDependencies:
       '@maaxyz/maa-node':
-        specifier: 5.13.0
-        version: 5.13.0
+        specifier: 5.16.1
+        version: 5.16.1
       '@tsconfig/node24':
         specifier: ^24.0.4
         version: 24.0.6
@@ -305,8 +305,8 @@ importers:
         version: 10.0.3
     devDependencies:
       '@maaxyz/maa-node':
-        specifier: 5.13.0
-        version: 5.13.0
+        specifier: 5.16.1
+        version: 5.16.1
       '@tsconfig/node24':
         specifier: ^24.0.4
         version: 24.0.6
@@ -376,8 +376,8 @@ importers:
   pkgs/types:
     devDependencies:
       '@maaxyz/maa-node':
-        specifier: 5.13.0
-        version: 5.13.0
+        specifier: 5.16.1
+        version: 5.16.1
       '@nekosu/maa-pipeline-manager':
         specifier: workspace:*
         version: link:../maa-pipeline-manager
@@ -394,8 +394,8 @@ importers:
   pkgs/webview:
     devDependencies:
       '@maaxyz/maa-node':
-        specifier: 5.13.0
-        version: 5.13.0
+        specifier: 5.16.1
+        version: 5.16.1
       '@nekosu/maa-pipeline-manager':
         specifier: workspace:*
         version: link:../maa-pipeline-manager
@@ -965,38 +965,38 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@maaxyz/maa-node-darwin-arm64@5.13.0':
-    resolution: {integrity: sha512-FRCh8FmIl7QWKYF+7H0ytkOyLBGA50U8+WtmIC6adDMbML8D24vQf2OCeR93sJseFRVUGhI+0b3LmMNVvGURlQ==}
+  '@maaxyz/maa-node-darwin-arm64@5.16.1':
+    resolution: {integrity: sha512-U5rt6Tnsj2OGX7IEIHIjEaCs1IMQnwAmzDSfI1GwIT8tY7f8+nJbsoJokOCSa3L990HJWbLitfh8Yw72J7ZZpg==}
     cpu: [arm64]
     os: [darwin]
 
-  '@maaxyz/maa-node-darwin-x64@5.13.0':
-    resolution: {integrity: sha512-9zycZ1G85SFATKWkxzMehI3UhG7RhSEm3+9DQPiwWUUrGn4HYO7B2ErTLzVdiDjFmI5Qjg7B6LN1NYCThqO7FA==}
+  '@maaxyz/maa-node-darwin-x64@5.16.1':
+    resolution: {integrity: sha512-jOmPyBSZTQrAiVRdAK2h/KKxs/HG9aryl7NovjJqUq3hfS2LppM0MbHtu3wm3jNmEgu26VXiSyGT9JPKwsF4HQ==}
     cpu: [x64]
     os: [darwin]
 
-  '@maaxyz/maa-node-linux-arm64@5.13.0':
-    resolution: {integrity: sha512-9N+9YmpboWeOuQ1j7tNZFc5/5Q7XgxJIUeOAXShGcf14iEadKY3Q39MtLnCZC6+WcwYdkAvI/ZPhDq9RB9E2bQ==}
+  '@maaxyz/maa-node-linux-arm64@5.16.1':
+    resolution: {integrity: sha512-3nI48i3dTER/2JO5usfytnOjT8qoWux6awoQaZA14Sy2Bc51S31bXF6wmBQyrOfL6I6h6xaVjHi6R1uWiSL0ig==}
     cpu: [arm64]
     os: [linux]
 
-  '@maaxyz/maa-node-linux-x64@5.13.0':
-    resolution: {integrity: sha512-vJTo3IdKOcckAXf++moYKzOq9Q+Uf2nkaTFgX6T2/vvp7m9wnKf7MSSeyiDK1JeRkwecsRqsm4fNLMvRJb8plg==}
+  '@maaxyz/maa-node-linux-x64@5.16.1':
+    resolution: {integrity: sha512-OMN5/eaIpVWYTJq2IhimjT/YzJT5WWfTSb1fxoET6Bf28PZBvXXSFIBVujuuyLJFp3Vt5rPDzmwSxpRWt8nrrg==}
     cpu: [x64]
     os: [linux]
 
-  '@maaxyz/maa-node-win32-arm64@5.13.0':
-    resolution: {integrity: sha512-SLU64psmrvsR8akVxOG36cdlGVPCKvQxBbtcS9A787Ia2JfCetfb/WZe0Z5dQvn5dUXIiizPoXRA76NXn3X9dg==}
+  '@maaxyz/maa-node-win32-arm64@5.16.1':
+    resolution: {integrity: sha512-Iginaw3DrbNedHRs2QbQzOZrXCtnI6Ere6sxSe0NAwxMJ007suZ9fSWPSth2qjQH6NkmZ8YMnfalk//6YJ5fEw==}
     cpu: [arm64]
     os: [win32]
 
-  '@maaxyz/maa-node-win32-x64@5.13.0':
-    resolution: {integrity: sha512-eXOQeXuxu67YwX4GkJBfaGF5ft5sMBEIDBrYlnixKS/bHC6jyZWSpqPn4Te8zTEbCdvk1j3W8mUJmfHXp32iRw==}
+  '@maaxyz/maa-node-win32-x64@5.16.1':
+    resolution: {integrity: sha512-e3bVFjDQOHfbdZM1ueZ8YR2kWNLEgjW89no/4/E5eUnlcd9mmmSsz0q8IaZJkEBkHcD+NvjLoLy/8LSJ+uyt7g==}
     cpu: [x64]
     os: [win32]
 
-  '@maaxyz/maa-node@5.13.0':
-    resolution: {integrity: sha512-UtMmom2WtqAKWMpd9yQ4xZNxXjXl3JZIaQHPuyj28dOMo13mudAT0SyAnQPT8UTe8u1ddwadH2cnJR1U63fmJg==}
+  '@maaxyz/maa-node@5.16.1':
+    resolution: {integrity: sha512-dfXclNjrf44czs7wdsRkiE3ZGJCJZspEaNRRZr2Z5qtZwT9EGvixdVa3nsWFLnLsnmS+fSYGezp4y0saMJpd9g==}
     engines: {node: '>= 20.0.0'}
 
   '@napi-rs/wasm-runtime@1.2.7':
@@ -3567,32 +3567,32 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@maaxyz/maa-node-darwin-arm64@5.13.0':
+  '@maaxyz/maa-node-darwin-arm64@5.16.1':
     optional: true
 
-  '@maaxyz/maa-node-darwin-x64@5.13.0':
+  '@maaxyz/maa-node-darwin-x64@5.16.1':
     optional: true
 
-  '@maaxyz/maa-node-linux-arm64@5.13.0':
+  '@maaxyz/maa-node-linux-arm64@5.16.1':
     optional: true
 
-  '@maaxyz/maa-node-linux-x64@5.13.0':
+  '@maaxyz/maa-node-linux-x64@5.16.1':
     optional: true
 
-  '@maaxyz/maa-node-win32-arm64@5.13.0':
+  '@maaxyz/maa-node-win32-arm64@5.16.1':
     optional: true
 
-  '@maaxyz/maa-node-win32-x64@5.13.0':
+  '@maaxyz/maa-node-win32-x64@5.16.1':
     optional: true
 
-  '@maaxyz/maa-node@5.13.0':
+  '@maaxyz/maa-node@5.16.1':
     optionalDependencies:
-      '@maaxyz/maa-node-darwin-arm64': 5.13.0
-      '@maaxyz/maa-node-darwin-x64': 5.13.0
-      '@maaxyz/maa-node-linux-arm64': 5.13.0
-      '@maaxyz/maa-node-linux-x64': 5.13.0
-      '@maaxyz/maa-node-win32-arm64': 5.13.0
-      '@maaxyz/maa-node-win32-x64': 5.13.0
+      '@maaxyz/maa-node-darwin-arm64': 5.16.1
+      '@maaxyz/maa-node-darwin-x64': 5.16.1
+      '@maaxyz/maa-node-linux-arm64': 5.16.1
+      '@maaxyz/maa-node-linux-x64': 5.16.1
+      '@maaxyz/maa-node-win32-arm64': 5.16.1
+      '@maaxyz/maa-node-win32-x64': 5.16.1
 
   '@napi-rs/wasm-runtime@1.2.7(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
     dependencies:

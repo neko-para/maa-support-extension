@@ -105,6 +105,8 @@ export type HostToSubApis = {
   refreshDesktop: () => maa.DesktopDevice[]
   refreshGamescope: () => maa.GamescopeInstance[]
   refreshWlrCompositor: () => maa.WlRootsCompositor[]
+  refreshIos: () => maa.IOSDevice[]
+  refreshMacos: () => maa.DesktopDevice[]
 
   postTask: (inst: string, task: string, pipeline_override: Record<string, unknown>[]) => boolean
   postStop: (inst: string) => void

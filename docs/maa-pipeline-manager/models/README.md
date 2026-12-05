@@ -88,6 +88,7 @@
 
 - `buildControllerRuntime()` — 构建控制器运行时常量；默认读取 MaaFramework 全局常量，也可通过第三个参数显式注入 `ControllerRuntimeConstants`，供无原生绑定的浏览器预览等环境使用
 - `type: 'Linux'` 的控制器会从 interface 元数据（`linux.screencap` / `linux.input`）和用户配置组装一份客户端侧 JSON（含 `pipewire_source` / `display_no` 等 client-only 标记字段），由 maa-server 连接时解析并注入 `pw_node_id` / `eis_socket_path`；`screencap_method` / `input_method` 在 JSON 中为数字（binding 导出的常量为字符串，必须经 `Number()` 转换，否则原生创建控制器会失败）；`pipewire_source: 'Portal'` 尚未接入（详见 [docs/TODO.md](../../TODO.md) TODO-37），构建时直接返回错误字符串
+- `type: 'IOS'`（需 MaaFramework ≥ 5.16.0）用 `ios.udid`（用户配置优先于 interface 元数据）与元数据 `ios.screencap` / `ios.connection` / `ios.config` 组装 `[udid, screencap, connection, configJson]`，`screencap` 的 `Stream|ScreenshotService` 组合串按 `IOSScreencapMethod` 逐项按位或；`type: 'MacOS'`（需 MaaFramework ≥ 5.10.0）用用户配置 `macos.window_id` 与元数据 `macos.screencap` / `macos.input` 组装 `[window_id, screencap, input]`，默认 `ScreenCaptureKit` / `GlobalEvent`
 - 控制器的屏幕适配字段 `display_short_side` / `display_long_side` / `display_expand` / `display_raw` 会原样带入 controller runtime，由 maa-server 落到 MaaFramework 控制器；四者互斥
 - `buildResourceRuntime()` — 构建资源路径运行时
 - `buildOption()` — 解析选项依赖链

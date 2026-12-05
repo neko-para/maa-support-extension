@@ -190,6 +190,7 @@ VS Code 设置 `maa.controller.connectOnStartup` 开启后，插件在当前 int
 
 - ADB 使用 `AdbController.find()`（透传已有的 `adb_path`）；只有唯一设备且控制器连接成功后才写回 `config/maa_pi_config.json`，已匹配但字段不完整的配置会被补全
 - Win32 和 Gamepad 使用 `Win32Controller.find()`，并应用 interface 中的 `class_regex` / `window_regex`；只有唯一窗口匹配时才写回句柄
+- IOS 使用 `IOSController.find()` 枚举 xdb 已连接设备，只有唯一设备时写回 `udid`；MacOS 只在 macOS 上通过 `MacOSController.find()` 枚举窗口，应用 interface 的 `title_regex` 后只有唯一窗口匹配时才写回 `window_id`（IOS 需 MaaFramework ≥ 5.16.0，MacOS ≥ 5.10.0）
 - PlayCover 只能使用已有 address，Fixed Image 不需要外部连接
 
 自动检测会先用内存中的合并配置构建 runtime 并调用 `updateController()`；连接成功后才持久化检测结果，避免失败连接覆盖已有配置。

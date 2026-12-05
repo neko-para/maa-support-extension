@@ -2,12 +2,46 @@ import { t } from '@nekosu/maa-locale'
 
 import type { ControllerRuntime, ControllerRuntimeBase, Interface, InterfaceConfig } from '../types'
 
+// interface.json 给 IOS 控制器的 screencap 可写 "Stream|ScreenshotService" 之类的组合串，
+// 需要用 | 或 , 切分后按常量表按位或成 uint64（binding 的常量是字符串形式）。
+function parseMethodList(
+  value: string | undefined,
+  dic: Record<string, string>,
+  fallback?: string
+): string | undefined {
+  if (!value) {
+    return fallback
+  }
+  if (typeof value !== 'string') {
+    return undefined
+  }
+  const parts = value
+    .split(/[|,]/)
+    .map(x => x.trim())
+    .filter(x => x.length > 0)
+  if (parts.length === 0) {
+    return fallback
+  }
+  let acc = 0n
+  for (const part of parts) {
+    if (!(part in dic)) {
+      return undefined
+    }
+    acc |= BigInt(dic[part])
+  }
+  return acc.toString()
+}
+
 export interface ControllerRuntimeConstants {
   Win32ScreencapMethod: typeof maa.Win32ScreencapMethod
   Win32InputMethod: typeof maa.Win32InputMethod
   GamepadType: typeof maa.GamepadType
   LinuxScreencapMethod: typeof maa.LinuxScreencapMethod
   LinuxInputMethod: typeof maa.LinuxInputMethod
+  IOSScreencapMethod: typeof maa.IOSScreencapMethod
+  IOSConnectionMethod: typeof maa.IOSConnectionMethod
+  MacOSScreencapMethod: typeof maa.MacOSScreencapMethod
+  MacOSInputMethod: typeof maa.MacOSInputMethod
 }
 
 export function buildControllerRuntime(
@@ -212,6 +246,56 @@ export function buildControllerRuntime(
     return {
       type: 'linux',
       args: [JSON.stringify(conf)],
+
+      ...baseOption
+    }
+  } else if (ctrlInfo.type === 'IOS') {
+    const udid = config.ios?.udid ?? ctrlInfo.ios?.udid
+    if (typeof udid !== 'string' || !udid) {
+      return t('maa.pi.error.cannot-find-udid-for-controller', config.controller ?? '<unknown>')
+    }
+
+    const screencap = parseMethodList(
+      ctrlInfo.ios?.screencap,
+      constants.IOSScreencapMethod,
+      constants.IOSScreencapMethod.Default
+    )
+    if (screencap === undefined) {
+      return t('maa.pi.error.invalid-ios-screencap', config.controller ?? '<unknown>')
+    }
+
+    const connectionName = ctrlInfo.ios?.connection
+    if (connectionName && !(connectionName in constants.IOSConnectionMethod)) {
+      return t('maa.pi.error.invalid-ios-connection', config.controller ?? '<unknown>')
+    }
+    const connection = connectionName
+      ? constants.IOSConnectionMethod[connectionName]
+      : constants.IOSConnectionMethod.Auto
+
+    return {
+      type: 'ios',
+      args: [udid, screencap, connection, JSON.stringify(ctrlInfo.ios?.config ?? {})],
+
+      ...baseOption
+    }
+  } else if (ctrlInfo.type === 'MacOS') {
+    const windowId = config.macos?.window_id
+    if (typeof windowId !== 'number' || !Number.isSafeInteger(windowId)) {
+      return t('maa.pi.error.cannot-find-window-for-controller', config.controller ?? '<unknown>')
+    }
+
+    const screencapName = ctrlInfo.macos?.screencap ?? 'ScreenCaptureKit'
+    const inputName = ctrlInfo.macos?.input ?? 'GlobalEvent'
+    const screencap: maa.ScreencapOrInputMethods | undefined =
+      constants.MacOSScreencapMethod[screencapName]
+    const input: maa.ScreencapOrInputMethods | undefined = constants.MacOSInputMethod[inputName]
+    if (screencap === undefined || input === undefined) {
+      return t('maa.pi.error.invalid-macos-method', config.controller ?? '<unknown>')
+    }
+
+    return {
+      type: 'macos',
+      args: [windowId, screencap, input],
 
       ...baseOption
     }

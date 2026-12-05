@@ -142,6 +142,14 @@ export type ControlWebToHost =
       command: 'refreshWlrCompositor'
     }
   | {
+      // return [name: string, udid: string, screencap_methods: maa.Uint64, connections_json: string, state: string][] | null
+      command: 'refreshIos'
+    }
+  | {
+      // return [handle: string, class_name: string, window_name: string][] | null
+      command: 'refreshMacos'
+    }
+  | {
       command: 'configAdb'
       adb: string
       address: string
@@ -166,6 +174,14 @@ export type ControlWebToHost =
         uinput_screen_width?: number
         uinput_screen_height?: number
       }
+    }
+  | {
+      command: 'configIos'
+      udid: string
+    }
+  | {
+      command: 'configMacos'
+      window_id: number
     }
   | {
       command: 'uploadImage'

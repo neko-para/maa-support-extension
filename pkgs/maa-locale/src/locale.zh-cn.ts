@@ -34,6 +34,15 @@ export default {
     '控制器 {0} 暂不支持 pipewire_source=Portal，请使用 Gamescope 模式',
   'maa.pi.error.linux-requires-newer-maa':
     'Linux 控制器 {0} 需要 MaaFramework {1} 及以上版本（当前：{2}）',
+  'maa.pi.error.ios-macos-requires-newer-maa':
+    '控制器 {0} 需要 MaaFramework {1} 及以上版本（当前：{2}）',
+  'maa.pi.error.cannot-find-udid-for-controller':
+    '无法找到控制器 {0} 的 iOS 设备 UDID，请先选择设备',
+  'maa.pi.error.invalid-ios-screencap': '控制器 {0} 的 iOS 截图方式无效',
+  'maa.pi.error.invalid-ios-connection': '控制器 {0} 的 iOS 连接方式无效',
+  'maa.pi.error.cannot-find-window-for-controller':
+    '无法找到控制器 {0} 的 MacOS 窗口，请先选择窗口',
+  'maa.pi.error.invalid-macos-method': '控制器 {0} 的 MacOS 截图/输入方式无效',
   'maa.pi.error.cannot-find-resource': '无法找到资源 {0}',
   'maa.pi.error.cannot-find-task': '无法找到任务 {0}',
   'maa.pi.error.cannot-find-option': '无法找到选项组 {0}',

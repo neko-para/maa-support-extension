@@ -21,7 +21,7 @@ src/
 │                     #   - ipc.$.method = handler → 本地注册
 │                     #   - ipc.method(args) → 远程调用
 ├── maa.ts            # MaaFramework 核心包装
-│                     #   - 控制器管理 (ADB/Win32/PlayCover/Gamepad/Linux/Custom)
+│                     #   - 控制器管理 (ADB/Win32/PlayCover/Gamepad/Linux/IOS/MacOS/Custom)
 │                     #   - 资源/任务器管理、正式实例生命周期
 │                     #   - 大部分 IPC 处理器的实际实现
 ├── agent.ts          # agent 子进程/调试会话启动与连接、宿主终止通知跟踪

@@ -81,6 +81,31 @@ export async function findWlrCompositor() {
   return (await maa.LinuxController.find_wlr_compositor()) ?? []
 }
 
+// IOS 控制器自 MaaFramework 5.16.0、MacOS 控制器自 5.10.0 起提供；服务端支持运行时
+// 切换框架版本，旧版本 binding 不导出对应类，这里返回空列表而不是抛 TypeError。
+// 设备发现本身依赖外部运行环境（iOS 需 xdb、macOS 仅真机），失败时同样回退空列表。
+export async function findIosDevices() {
+  if (!maa.IOSController?.find) {
+    return []
+  }
+  try {
+    return (await maa.IOSController.find()) ?? []
+  } catch {
+    return []
+  }
+}
+
+export async function findMacosWindows() {
+  if (process.platform !== 'darwin' || !maa.MacOSController?.find) {
+    return []
+  }
+  try {
+    return (await maa.MacOSController.find()) ?? []
+  } catch {
+    return []
+  }
+}
+
 export async function updateCtrl(runtime: ControllerRuntime) {
   const key = JSON.stringify(runtime)
   if (key !== cacheKey) {
@@ -158,6 +183,22 @@ export async function updateCtrl(runtime: ControllerRuntime) {
     }
 
     controller = new maa.LinuxController(JSON.stringify(conf))
+  } else if (runtime.type === 'ios') {
+    if (!maa.IOSController) {
+      logger.info('iOS controller is not supported by the active MaaFramework')
+      return false
+    }
+    controller = new maa.IOSController(...runtime.args)
+  } else if (runtime.type === 'macos') {
+    if (process.platform !== 'darwin') {
+      logger.info('MacOS controller is only supported on macOS')
+      return false
+    }
+    if (!maa.MacOSController) {
+      logger.info('MacOS controller is not supported by the active MaaFramework')
+      return false
+    }
+    controller = new maa.MacOSController(...runtime.args)
   } else if (runtime.type === 'vscFixed') {
     if (!existsSync(runtime.args[0])) {
       return false

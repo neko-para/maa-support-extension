@@ -18,7 +18,7 @@
 
 侧边栏常驻面板，提供类 MaaPiCli 的控制界面：
 
-- **Controller 配置**: ADB/Win32/PlayCover/Gamepad/Linux 的参数设置；Linux 的截图/输入方式由 interface 元数据的 `linux.screencap` / `linux.input` 决定（Wlr/UInput/Libei/PipeWire），面板据此展示 gamescope 实例扫描与选择、Wayland socket 路径及其合成器扫描与选择、uinput 尺寸等条件字段，并在 `pipewire_source=Portal` 时提示暂不支持
+- **Controller 配置**: ADB/Win32/PlayCover/Gamepad/Linux/IOS/MacOS 的参数设置；Linux 的截图/输入方式由 interface 元数据的 `linux.screencap` / `linux.input` 决定（Wlr/UInput/Libei/PipeWire），面板据此展示 gamescope 实例扫描与选择、Wayland socket 路径及其合成器扫描与选择、uinput 尺寸等条件字段，并在 `pipewire_source=Portal` 时提示暂不支持；IOS 通过设备列表选择写入 `udid`，MacOS 通过窗口列表选择写入 `window_id`（扫描结果按 interface 的 `macos.title_regex` 过滤）
 - **Resource 选择**: 切换活动的 resource bundle
 - **Task 管理**: 只读任务摘要（任务名 + 选项摘要，卡片内独立滚动，可切换「仅标题 / 显示摘要」）+ 激活配置下拉切换 +「执行」（原 Launch 开始按钮迁入）与「编辑」入口；任务增删、排序与选项编辑在独立的「任务配置」面板完成
 - **Launch**: 启动任务执行（「执行」按钮位于 Task 卡片头部）
@@ -27,7 +27,7 @@
 
 控制面板按 Toolkit → Interface → Controller → Resource → Task（含「执行」「编辑」）→ Eval 的顺序展示；任务配置面板只有一个入口（任务卡「编辑」/命令 `maa.open-task-config`），配置区只保留 interface 下拉，「查看 interface」「扫描」移到卡片右上（与 ADB 卡片一致）；先选择 Controller，再选择受其约束的 Resource。
 
-控制器配置完整性检查会向 pipeline manager 显式注入一份浏览器占位常量表。该表只用于判断 runtime 能否构建，不参与启动；真正执行时由 extension host 使用 MaaFramework 原生常量重新构建 runtime。常量表完整枚举当前依赖的 Win32/Gamepad/Linux 常量，使依赖新增时由类型检查暴露，不修改 `globalThis.maa`。
+控制器配置完整性检查会向 pipeline manager 显式注入一份浏览器占位常量表。该表只用于判断 runtime 能否构建，不参与启动；真正执行时由 extension host 使用 MaaFramework 原生常量重新构建 runtime。常量表完整枚举当前依赖的 Win32/Gamepad/Linux/IOS/MacOS 常量，使依赖新增时由类型检查暴露，不修改 `globalThis.maa`。
 
 控制面板将 interface 元数据与常规 host state 分开同步，并把两者作为浅响应式的只读快照；配置修改不会重复传输 interface。文本型任务选项会合并高频输入，避免连续写入配置并回传 state。
 

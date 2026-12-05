@@ -200,6 +200,61 @@ export class LaunchService extends BaseService {
       }
     }
 
+    if (controller.type === 'IOS') {
+      const devices = (await ipc.refreshIos()) ?? []
+      if (devices.length !== 1) {
+        return null
+      }
+
+      const udid = devices[0][1]
+      if (!udid) {
+        return null
+      }
+      if (config.ios?.udid === udid) {
+        return null
+      }
+
+      return {
+        ios: {
+          udid
+        }
+      }
+    }
+
+    if (controller.type === 'MacOS') {
+      const windows = (await ipc.refreshMacos()) ?? []
+      const titleRegex = controller.macos?.title_regex
+      let matches = windows
+      if (titleRegex) {
+        let regex: RegExp
+        try {
+          regex = new RegExp(titleRegex)
+        } catch {
+          return null
+        }
+        matches = windows.filter(device => regex.test(device[2]))
+      }
+
+      const current = config.macos?.window_id
+      if (current !== undefined && matches.some(device => Number(device[0]) === current)) {
+        return null
+      }
+      if (matches.length !== 1) {
+        return null
+      }
+
+      const windowId = Number(matches[0][0])
+      if (!Number.isSafeInteger(windowId)) {
+        return null
+      }
+
+      return {
+        macos: {
+          window_id: windowId
+        }
+      }
+    }
+
     if (controller.type !== 'Win32' && controller.type !== 'Gamepad') {
       return null
     }

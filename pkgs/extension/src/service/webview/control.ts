@@ -149,6 +149,16 @@ export class WebviewControlService extends BaseService {
           this.provider?.response(data.seq, (await ipc?.refreshWlrCompositor()) ?? [])
           break
         }
+        case 'refreshIos': {
+          const ipc = await serverService.ensureServer()
+          this.provider?.response(data.seq, (await ipc?.refreshIos()) ?? [])
+          break
+        }
+        case 'refreshMacos': {
+          const ipc = await serverService.ensureServer()
+          this.provider?.response(data.seq, (await ipc?.refreshMacos()) ?? [])
+          break
+        }
         case 'configAdb':
           interfaceService.reduceConfig({
             adb: {
@@ -177,6 +187,20 @@ export class WebviewControlService extends BaseService {
         case 'configLinux':
           interfaceService.reduceConfig({
             linux: data.linux
+          })
+          break
+        case 'configIos':
+          interfaceService.reduceConfig({
+            ios: {
+              udid: data.udid
+            }
+          })
+          break
+        case 'configMacos':
+          interfaceService.reduceConfig({
+            macos: {
+              window_id: data.window_id
+            }
           })
           break
         case 'uploadImage': {

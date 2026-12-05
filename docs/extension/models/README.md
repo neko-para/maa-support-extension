@@ -42,8 +42,8 @@ MaaFramework 的 pipeline 开发者。用户通过 VSCode 编辑 JSON/JSONC 格�
 
 - 选择 controller、resource、任务配置（激活配置）
 - 开关 admin 模式（仅 Windows UAC 提权）、debug 模式
-- 配置 ADB/Win32/PlayCover/Gamepad/Linux 等控制器参数；Linux 控制器需要 MaaFramework ≥ 5.13.0-beta.3，当前版本过旧时在构建 runtime 阶段直接提示而非进入启动流程
-- 可选在项目启动时连接已配置的控制器；控制器不可用时，可选自动发现并连接唯一匹配的 ADB、Win32 或 Gamepad 控制器。自动检测先以内存合并配置尝试连接，成功后才持久化结果；已有但不完整的 ADB 配置会被补全
+- 配置 ADB/Win32/PlayCover/Gamepad/Linux/IOS/MacOS 等控制器参数；Linux 控制器需要 MaaFramework ≥ 5.13.0-beta.3、IOS 控制器需要 ≥ 5.16.0、MacOS 控制器需要 ≥ 5.10.0，当前版本过旧时在构建 runtime 阶段直接提示而非进入启动流程
+- 可选在项目启动时连接已配置的控制器；控制器不可用时，可选自动发现并连接唯一匹配的 ADB、Win32、Gamepad、IOS 或 MacOS 控制器（Win32/Gamepad/MacOS 应用 interface 匹配规则，IOS 取唯一已连接设备）。自动检测先以内存合并配置尝试连接，成功后才持久化结果；已有但不完整的 ADB 配置会被补全
 - 任务区为只读摘要：展示当前激活配置的任务名与选项摘要，支持切换任务配置，并提供「执行」（原启动按钮迁入，`canLaunch` 不满足时禁用）与「编辑」入口；任务列表在卡片内独立滚动，可切换「仅标题 / 显示摘要」
 - 启动/停止任务执行
 - 上传图片

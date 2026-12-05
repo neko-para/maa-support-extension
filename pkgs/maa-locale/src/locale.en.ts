@@ -38,6 +38,15 @@ export default {
     'Controller {0}: pipewire_source=Portal is not supported yet, please use Gamescope mode',
   'maa.pi.error.linux-requires-newer-maa':
     'Linux controller {0} requires MaaFramework {1} or newer (current: {2})',
+  'maa.pi.error.ios-macos-requires-newer-maa':
+    'Controller {0} requires MaaFramework {1} or newer (current: {2})',
+  'maa.pi.error.cannot-find-udid-for-controller':
+    'Cannot find iOS device UDID for controller {0}, please select a device first',
+  'maa.pi.error.invalid-ios-screencap': 'Invalid iOS screencap method for controller {0}',
+  'maa.pi.error.invalid-ios-connection': 'Invalid iOS connection method for controller {0}',
+  'maa.pi.error.cannot-find-window-for-controller':
+    'Cannot find macOS window for controller {0}, please select a window first',
+  'maa.pi.error.invalid-macos-method': 'Invalid macOS screencap/input method for controller {0}',
   'maa.pi.error.cannot-find-resource': 'Cannot find resource {0}',
   'maa.pi.error.cannot-find-task': 'Cannot find task {0}',
   'maa.pi.error.cannot-find-option': 'Cannot find option {0}',

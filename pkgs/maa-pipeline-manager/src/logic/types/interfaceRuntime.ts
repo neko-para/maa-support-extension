@@ -45,6 +45,26 @@ export type ControllerRuntimeVariant =
       args: [config: string]
     }
   | {
+      // 真机 iPhone/iPad（xdb Server）。udid 必填；connection 为 MaaIOSConnectionMethod 数值；
+      // config 为传给控制器的 JSON 字符串（server_port / wifi_address / wifi_port / shared_control 等）
+      type: 'ios'
+      args: [
+        udid: string,
+        screencap: maa.ScreencapOrInputMethods,
+        connection: number,
+        config: string
+      ]
+    }
+  | {
+      // 原生 macOS 应用。window_id 为 MacOSController.find() 返回的窗口句柄数值
+      type: 'macos'
+      args: [
+        window_id: number,
+        screencap: maa.ScreencapOrInputMethods,
+        input: maa.ScreencapOrInputMethods
+      ]
+    }
+  | {
       type: 'vscFixed'
       args: [image: string]
     }

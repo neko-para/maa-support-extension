@@ -46,6 +46,24 @@ export const controllerRuntimeConstants = {
     Wlr: validationPlaceholder,
     UInput: validationPlaceholder,
     Libei: validationPlaceholder
+  },
+  IOSScreencapMethod: {
+    Stream: validationPlaceholder,
+    ScreenshotService: validationPlaceholder,
+    All: validationPlaceholder,
+    Default: validationPlaceholder
+  },
+  IOSConnectionMethod: {
+    Auto: 0,
+    USB: 1,
+    WiFi: 2
+  },
+  MacOSScreencapMethod: {
+    ScreenCaptureKit: validationPlaceholder
+  },
+  MacOSInputMethod: {
+    GlobalEvent: validationPlaceholder,
+    PostToPid: validationPlaceholder
   }
 } satisfies ControllerRuntimeConstants
 

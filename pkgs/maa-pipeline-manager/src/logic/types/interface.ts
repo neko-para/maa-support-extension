@@ -72,8 +72,45 @@ export type LinuxController = ControllerBase & {
   }
 }
 
+export type IosController = ControllerBase & {
+  type: 'IOS'
+  adb?: never
+  win32?: never
+  playcover?: never
+  gamepad?: never
+  linux?: never
+  macos?: never
+  ios?: {
+    udid?: string
+    connection?: 'Auto' | 'USB' | 'WiFi'
+    config?: Record<string, unknown>
+    screencap?: string
+  }
+}
+
+export type MacOSController = ControllerBase & {
+  type: 'MacOS'
+  adb?: never
+  win32?: never
+  playcover?: never
+  gamepad?: never
+  linux?: never
+  ios?: never
+  macos?: {
+    title_regex?: string
+    screencap?: keyof typeof maa.MacOSScreencapMethod
+    input?: keyof typeof maa.MacOSInputMethod
+  }
+}
+
 export type Controller =
-  AdbController | Win32Controller | PlayCoverController | GamepadController | LinuxController
+  | AdbController
+  | Win32Controller
+  | PlayCoverController
+  | GamepadController
+  | LinuxController
+  | IosController
+  | MacOSController
 
 export type Resource = EntryBase & {
   name: string

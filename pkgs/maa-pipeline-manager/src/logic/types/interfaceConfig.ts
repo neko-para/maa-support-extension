@@ -26,6 +26,16 @@ export type LinuxConfig = {
   uinput_screen_height?: number
 }
 
+export type IosConfig = {
+  // 用户选中的真机 UDID（由设备列表选择写入；未设置时回退到 interface 元数据的 ios.udid）
+  udid?: string
+}
+
+export type MacosConfig = {
+  // 用户选中的 macOS 窗口 window_id（由 MacOSController.find() 的设备列表选择写入）
+  window_id?: number
+}
+
 export type VscFixedConfig = {
   image?: string
 }
@@ -52,6 +62,8 @@ export type InterfaceConfig = {
   playcover?: PlayCoverConfig
   gamepad?: GamepadConfig
   linux?: LinuxConfig
+  ios?: IosConfig
+  macos?: MacosConfig
   vscFixed?: VscFixedConfig
 
   resource?: string

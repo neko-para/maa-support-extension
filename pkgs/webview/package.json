@@ -6,7 +6,7 @@
     "test": "node --test \"test/*.test.ts\""
   },
   "devDependencies": {
-    "@maaxyz/maa-node": "5.13.0",
+    "@maaxyz/maa-node": "5.16.1",
     "@nekosu/maa-pipeline-manager": "workspace:*",
     "@nekosu/maa-types": "workspace:*",
     "@types/node": "^25.3.5",

@@ -25,7 +25,7 @@ VSCode 插件进程可能无法以管理员权限运行，而某些 MaaFramework
 
 ### 2. 控制器管理
 
-通过 MaaFramework API 管理多种控制器类型（ADB、Win32、PlayCover、Gamepad、Linux、自定义控制器等），提供统一的创建、更新接口。
+通过 MaaFramework API 管理多种控制器类型（ADB、Win32、PlayCover、Gamepad、Linux、IOS、MacOS、自定义控制器等），提供统一的创建、更新接口。
 
 `updateCtrl` 按 runtime 的屏幕适配字段设置控制器截图缩放：`display_short_side` → `screenshot_target_short_side`、`display_long_side` → `screenshot_target_long_side`、`display_expand` → `screenshot_target_expand`、`display_raw` → `screenshot_use_raw_size`。四者互斥，按 short → long → expand → raw 的顺序取第一个有值的字段。
 
@@ -37,6 +37,18 @@ Linux 控制器（需 MaaFramework ≥ 5.13.0-beta.3）：
 - 非 Linux 平台上 `updateCtrl` 对 Linux 控制器直接返回 `false`（binding 的 `new maa.LinuxController()` 会抛 `TypeError`，而非返回未连接）
 - 当前选中的 MaaFramework 缺少所需 API（`find_gamescope_instances` / `find_wlr_compositor`，5.13.0-beta.3 起提供）时，`updateCtrl` 与设备扫描直接返回失败/空列表，不抛 `TypeError`；`fetchConstants` 在该版本之前的框架上回退硬编码 Linux 常量表，保证 host 侧常量表形状完整
 - binding 导出的 Linux 常量为字符串（uint64 转字符串，如 `"4"`），配置 JSON 中为数字，比较时统一经 `Number()` 转换；该契约由测试使用 `buildControllerRuntime` 的真实产物验证
+
+IOS 控制器（需 MaaFramework ≥ 5.16.0，真机 iPhone/iPad，经 xdb Server）：
+
+- 通过 `maa.IOSController` 创建；`udid` 取自用户配置或 interface 元数据 `ios.udid`，缺省时报错而不是落到空 UDID
+- `screencap` 支持 `Stream|ScreenshotService` 组合串，构建时按 `IOSScreencapMethod` 常量按位或（binding 常量为字符串）；`connection` 按 `IOSConnectionMethod`（Auto/USB/WiFi）映射；`ios.config` 原样序列化为 JSON 传入
+- 当前框架缺少 `IOSController`（< 5.16.0）时 `updateCtrl` 返回 `false` 并记录日志，设备扫描返回空列表
+
+MacOS 控制器（需 MaaFramework ≥ 5.10.0，仅 macOS）：
+
+- 通过 `maa.MacOSController` 创建；`window_id` 取自用户配置（`MacOSController.find()` 返回的窗口句柄数值），缺省时报错；客户端扫描时按 interface 元数据 `macos.title_regex` 过滤窗口
+- `screencap` / `input` 由 interface 元数据 `macos.screencap` / `macos.input` 映射到 `MacOSScreencapMethod` / `MacOSInputMethod`，未配置时默认 `ScreenCaptureKit` / `GlobalEvent`
+- 非 macOS 平台或框架缺少 `MacOSController` 时 `updateCtrl` 返回 `false` 并记录日志
 
 ### 3. 任务执行
 
@@ -61,6 +73,8 @@ Linux 控制器（需 MaaFramework ≥ 5.13.0-beta.3）：
 - `refreshDesktop()` — 扫描桌面窗口
 - `refreshGamescope()` — 扫描 gamescope 实例（`[display_no, pipewire_node_id, eis_socket_path]`）；MaaFramework 不支持 Linux 控制器时返回空列表
 - `refreshWlrCompositor()` — 扫描 Wayland 合成器 socket（`[id, socket_path, socket_name]`，由 MaaToolkit 枚举 `$XDG_RUNTIME_DIR/wayland-*` 并逐个尝试连接）；MaaFramework 不支持 Linux 控制器时返回空列表。`updateCtrl` 与这两个扫描共用 `maa.ts` 中的 `findGamescopeInstances` / `findWlrCompositor`
+- `refreshIos()` — 扫描 xdb 已连接的 iOS 设备（`IOSDevice`）；框架不支持 IOS 控制器或 xdb 未就绪时返回空列表
+- `refreshMacos()` — 扫描 macOS 窗口（`DesktopDevice`）；框架不支持 MacOS 控制器或非 macOS 平台时返回空列表
 
 ### 6. 截图
 

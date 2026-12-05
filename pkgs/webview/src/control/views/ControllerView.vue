@@ -218,6 +218,162 @@ function configPlayCover(address: string) {
   })
 }
 
+// ============ iOS ============
+
+const iosDevices = ref<maa.IOSDevice[]>([])
+const refreshingIos = ref(false)
+const selectingIos = ref(false)
+
+const iosMeta = computed(() => {
+  return (
+    (
+      currentControllerMeta.value as {
+        ios?: { udid?: string; connection?: string; screencap?: string }
+      } | null
+    )?.ios ?? {}
+  )
+})
+
+const iosUdid = computed(() => {
+  return hostState.value.interfaceConfigJson?.ios?.udid ?? iosMeta.value.udid
+})
+
+const iosOptions = computed(() => {
+  return iosDevices.value.map((info, index) => {
+    return {
+      value: index,
+      label: `${info[0]} (${info[4]})`
+    } satisfies SelectMixedOption
+  })
+})
+
+const currIosDevice = computed(() => {
+  return iosDevices.value.find(info => info[1] === iosUdid.value)
+})
+
+async function refreshIos() {
+  refreshingIos.value = true
+  try {
+    iosDevices.value =
+      ((await ipc.call({
+        command: 'refreshIos'
+      })) as maa.IOSDevice[] | null) ?? []
+  } finally {
+    refreshingIos.value = false
+  }
+}
+
+function configIos(udid: string) {
+  ipc.send({
+    command: 'configIos',
+    udid
+  })
+}
+
+async function nativeSelectIos() {
+  selectingIos.value = true
+  try {
+    const choice = (await ipc.call({
+      command: 'showSelect',
+      options: iosDevices.value.map((info, index) => {
+        return {
+          value: index,
+          title: info[0],
+          subtitle: `${info[1]} ${info[4]}`
+        }
+      })
+    })) as number | null
+    if (typeof choice === 'number') {
+      configIos(iosDevices.value[choice]![1])
+    }
+  } finally {
+    selectingIos.value = false
+  }
+}
+
+// ============ MacOS ============
+
+const macosWindows = ref<maa.DesktopDevice[]>([])
+const refreshingMacos = ref(false)
+const selectingMacos = ref(false)
+
+const macosMeta = computed(() => {
+  return (
+    (
+      currentControllerMeta.value as {
+        macos?: { title_regex?: string; screencap?: string; input?: string }
+      } | null
+    )?.macos ?? {}
+  )
+})
+
+const macosOptions = computed(() => {
+  return macosWindows.value.map((info, index) => {
+    return {
+      value: index,
+      label: `${info[0]} ${makeBrief(info[2])}`
+    } satisfies SelectMixedOption
+  })
+})
+
+const currMacosWindow = computed(() => {
+  return macosWindows.value.find(
+    info => Number(info[0]) === hostState.value.interfaceConfigJson?.macos?.window_id
+  )
+})
+
+async function refreshMacos() {
+  const titleRegex = macosMeta.value.title_regex
+  let regex: RegExp | undefined
+  if (titleRegex) {
+    try {
+      regex = new RegExp(titleRegex)
+    } catch {
+      macosWindows.value = []
+      return
+    }
+  }
+
+  refreshingMacos.value = true
+  try {
+    const windows =
+      ((await ipc.call({
+        command: 'refreshMacos'
+      })) as maa.DesktopDevice[] | null) ?? []
+    macosWindows.value = regex ? windows.filter(info => regex.test(info[2])) : windows
+  } finally {
+    refreshingMacos.value = false
+  }
+}
+
+function configMacos(windowId: number) {
+  ipc.send({
+    command: 'configMacos',
+    window_id: windowId
+  })
+}
+
+async function nativeSelectMacos() {
+  selectingMacos.value = true
+  try {
+    const choice = (await ipc.call({
+      command: 'showSelect',
+      options: macosWindows.value.map((info, index) => {
+        return {
+          value: index,
+          title: `${info[0]} ${info[2]}`,
+          subtitle: info[1]
+        }
+      })
+    })) as number | null
+    if (typeof choice === 'number') {
+      configMacos(Number(macosWindows.value[choice]![0]))
+    }
+  } finally {
+    selectingMacos.value = false
+  }
+}
+
 // ============ Linux ============
 
 const linuxMeta = computed(() => {
@@ -515,6 +671,124 @@ function uploadImage() {
           placeholder="address"
           size="small"
         ></n-input>
+      </n-flex>
+    </n-card>
+  </template>
+  <template v-if="currentType === 'IOS'">
+    <n-card title="iOS" size="small">
+      <template #header-extra>
+        <n-flex>
+          <Tooltip trigger="hover">
+            <template #trigger>
+              <n-button
+                :loading="refreshingIos"
+                :disabled="refreshingIos || selectingIos"
+                @click="refreshIos"
+                size="small"
+              >
+                {{ t('maa.control.scan') }}
+              </n-button>
+            </template>
+            {{ t('maa.control.tooltip.scan-ios') }}
+          </Tooltip>
+          <n-popselect
+            :disabled="refreshingIos || selectingIos || iosOptions.length === 0"
+            trigger="hover"
+            :options="iosOptions"
+            @update:value="v => configIos(iosDevices[v]![1])"
+            size="small"
+            scrollable
+          >
+            <Tooltip trigger="hover">
+              <template #trigger>
+                <n-button
+                  :loading="selectingIos"
+                  :disabled="refreshingIos || selectingIos || iosOptions.length === 0"
+                  size="small"
+                  @click="nativeSelectIos"
+                >
+                  {{ t('maa.control.controller.device-list') }}
+                </n-button>
+              </template>
+              {{ t('maa.control.tooltip.device-list-ios') }}
+            </Tooltip>
+          </n-popselect>
+        </n-flex>
+      </template>
+      <n-flex vertical>
+        <span>{{ t('maa.control.ios.udid') }}: {{ iosUdid || '-' }}</span>
+        <template v-if="currIosDevice">
+          <span>{{ currIosDevice[0] }}</span>
+          <span>{{ currIosDevice[4] }}</span>
+        </template>
+        <n-text v-if="iosMeta.connection" depth="3">
+          {{ t('maa.control.ios.connection') }}: {{ iosMeta.connection }}
+        </n-text>
+        <n-text v-if="iosMeta.screencap" depth="3">
+          {{ t('maa.control.ios.screencap') }}: {{ iosMeta.screencap }}
+        </n-text>
+      </n-flex>
+    </n-card>
+  </template>
+  <template v-if="currentType === 'MacOS'">
+    <n-card title="MacOS" size="small">
+      <template #header-extra>
+        <n-flex>
+          <Tooltip trigger="hover">
+            <template #trigger>
+              <n-button
+                :loading="refreshingMacos"
+                :disabled="refreshingMacos || selectingMacos"
+                @click="refreshMacos"
+                size="small"
+              >
+                {{ t('maa.control.scan') }}
+              </n-button>
+            </template>
+            {{ t('maa.control.tooltip.scan-macos') }}
+          </Tooltip>
+          <n-popselect
+            :disabled="refreshingMacos || selectingMacos || macosOptions.length === 0"
+            trigger="hover"
+            :options="macosOptions"
+            @update:value="v => configMacos(Number(macosWindows[v]![0]))"
+            size="small"
+            scrollable
+          >
+            <Tooltip trigger="hover">
+              <template #trigger>
+                <n-button
+                  :loading="selectingMacos"
+                  :disabled="refreshingMacos || selectingMacos || macosOptions.length === 0"
+                  size="small"
+                  @click="nativeSelectMacos"
+                >
+                  {{ t('maa.control.controller.window-list') }}
+                </n-button>
+              </template>
+              {{ t('maa.control.tooltip.window-list-macos') }}
+            </Tooltip>
+          </n-popselect>
+        </n-flex>
+      </template>
+      <n-flex vertical>
+        <span
+          >{{ t('maa.control.macos.window') }}:
+          {{ hostState.interfaceConfigJson?.macos?.window_id ?? '-' }}</span
+        >
+        <template v-if="currMacosWindow">
+          <span>{{ currMacosWindow[1] }}</span>
+          <span>{{ currMacosWindow[2] }}</span>
+        </template>
+        <n-text v-if="macosMeta.title_regex" depth="3">
+          {{ t('maa.control.macos.title-regex') }}: {{ macosMeta.title_regex }}
+        </n-text>
+        <n-text v-if="macosMeta.screencap" depth="3">
+          {{ t('maa.control.macos.screencap') }}: {{ macosMeta.screencap }}
+        </n-text>
+        <n-text v-if="macosMeta.input" depth="3">
+          {{ t('maa.control.macos.input') }}: {{ macosMeta.input }}
+        </n-text>
       </n-flex>
     </n-card>
   </template>

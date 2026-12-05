@@ -384,6 +384,7 @@ const controllerEntryKeys = [
   'option',
 
   'adb',
+  'ios',
   'win32',
   'macos',
   'playcover',

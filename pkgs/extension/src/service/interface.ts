@@ -26,7 +26,11 @@ import { MaaErrorDelegateImpl } from '../utils/eval'
 import { isMaaAssistantArknights } from '../utils/fs'
 import { logger } from '../utils/logger'
 import { BaseService } from './context'
-import { linuxControllerMinimumMaaVersion } from './native'
+import {
+  iosControllerMinimumMaaVersion,
+  linuxControllerMinimumMaaVersion,
+  macosControllerMinimumMaaVersion
+} from './native'
 import {
   diagnosticService,
   nativeService,
@@ -810,6 +814,31 @@ export class InterfaceService extends BaseService {
             'maa.pi.error.linux-requires-newer-maa',
             config.controller ?? '<unknown>',
             linuxControllerMinimumMaaVersion,
+            nativeService.version
+          )
+        )
+      }
+      return null
+    }
+
+    // IOS / MacOS 控制器所需的 binding API 引入版本不同，旧版本运行时会报“不支持”而不是崩溃；
+    // 在执行前就给出明确提示
+    const controllerMinimumVersion =
+      ctrlInfo?.type === 'IOS'
+        ? iosControllerMinimumMaaVersion
+        : ctrlInfo?.type === 'MacOS'
+          ? macosControllerMinimumMaaVersion
+          : undefined
+    if (
+      controllerMinimumVersion &&
+      semVerCompare(nativeService.version, controllerMinimumVersion) === -1
+    ) {
+      if (showError) {
+        vscode.window.showErrorMessage(
+          t(
+            'maa.pi.error.ios-macos-requires-newer-maa',
+            config.controller ?? '<unknown>',
+            controllerMinimumVersion,
             nativeService.version
           )
         )

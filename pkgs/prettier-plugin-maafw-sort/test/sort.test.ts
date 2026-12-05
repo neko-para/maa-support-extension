@@ -56,7 +56,21 @@ test("interface: root/entry orders follow protocol doc, arrays untouched", async
                     default_case: "c1",
                 },
             },
-            controller: [{option: ["o1"], attach_resource_path: ["p"], type: "Adb", name: "c"}],
+            controller: [
+                {
+                    linux: {},
+                    gamepad: {},
+                    playcover: {},
+                    macos: {},
+                    win32: {},
+                    ios: {},
+                    adb: {},
+                    option: ["o1"],
+                    attach_resource_path: ["p"],
+                    type: "IOS",
+                    name: "c",
+                },
+            ],
             resource: [{option: ["o1"], controller: ["c"], path: ["p"], name: "r", hash: "h"}],
             import: [
                 "b.json",
@@ -115,6 +129,13 @@ test("interface: root/entry orders follow protocol doc, arrays untouched", async
         "type",
         "attach_resource_path",
         "option",
+        "adb",
+        "ios",
+        "win32",
+        "macos",
+        "playcover",
+        "gamepad",
+        "linux",
     ]);
     const res = (out.resource as Record<string, unknown>[])[0];
     assert.deepEqual(keys(res), [
@@ -484,7 +505,10 @@ test("pipeline: auto_up / sub_name / wait_freezes / focus coverage", async () =>
 });
 
 test("idempotency", async () => {
-    const inputs: [value: unknown, filepath: string][] = [
+    const inputs: [
+        value: unknown,
+        filepath: string,
+    ][] = [
         [
             {
                 task: [{option: ["o"], pipeline_override: {T: {next: ["A"], desc: "d"}}, entry: "E", name: "n"}],

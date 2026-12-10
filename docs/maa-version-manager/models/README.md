@@ -27,10 +27,11 @@
 - 下载 `@maaxyz/maa-node` 主包（JavaScript 脚本）
 - 下载平台特定的二进制包 (`@maaxyz/maa-node-{platform}-{arch}`)
 - 在 `install/` 下的临时目录完成解压，再原子提交到最终安装目录
+- 下载的 tarball 先按 registry 提供的 `dist.integrity`（SRI）校验，通过后才解包
 - 仅当时间戳、主包和平台二进制包均存在时，才复用已安装版本
 - 下载或提交失败时返回 `false`，删除临时/半成品目录并释放文件锁
 
-> **技术限制**: 由于 `pacote` 的限制，`progress` 回调无法获取到下载本身的进度（如百分比）。回调仅报告阶段切换（`prepare-folder` → `download-scripts` → `download-binary` → `move-folders` → `finish`）。`finish` 表示本次尝试结束，成功与否以返回值为准。
+> **技术限制**: `progress` 回调目前只报告阶段切换（`prepare-folder` → `download-scripts` → `download-binary` → `move-folders` → `finish`），不提供下载百分比。`finish` 表示本次尝试结束，成功与否以返回值为准。
 
 ### 3. Registry 管理
 
@@ -56,5 +57,5 @@ registries = {
 ## 抽象边界
 
 - 不依赖 MaaFramework 本身
-- 通过 npm registry 协议工作（`pacote`）
+- 通过 npm registry 协议工作（内置 `fetch` 访问 registry，`tar@8` 解包）
 - 适用于任何需要动态管理 `@maaxyz/maa-node` 版本的场景

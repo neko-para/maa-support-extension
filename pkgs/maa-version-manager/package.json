@@ -1,6 +1,6 @@
 {
   "name": "@nekosu/maa-version-manager",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "type": "module",
   "exports": {
     ".": {
@@ -17,16 +17,16 @@
   },
   "scripts": {
     "lint": "tsc -p . --noEmit",
-    "test": "node --test test/index.test.ts"
+    "test": "node --test test/index.test.ts test/registry.test.ts"
   },
   "dependencies": {
-    "pacote": "^21.5.3",
     "proper-lockfile": "^4.1.2",
-    "semver": "^7.7.4"
+    "semver": "^7.7.4",
+    "tar": "^8.1.7",
+    "undici": "^7.30.5"
   },
   "devDependencies": {
     "@tsconfig/node24": "^24.0.4",
-    "@types/pacote": "^11.1.8",
     "@types/proper-lockfile": "^4.1.4",
     "@types/semver": "^7.7.1",
     "typescript": "^5.9.3"

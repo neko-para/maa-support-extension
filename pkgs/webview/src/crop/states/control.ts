@@ -118,6 +118,11 @@ export function onKeyDown(event: KeyboardEvent) {
     return
   }
 
+  if (event.key === 'Control') {
+    refreshCursorOnCtrl(true)
+    return
+  }
+
   // 输入框/下拉里不打断打字；Ctrl/Meta 组合键归各自功能，这里只管裸键
   if (event.ctrlKey || event.metaKey || event.altKey || isEditableTarget(event.target)) {
     return
@@ -205,6 +210,8 @@ export function onKeyDown(event: KeyboardEvent) {
 export function onKeyUp(event: KeyboardEvent) {
   if (event.key === ' ') {
     spacePan.value = false
+  } else if (event.key === 'Control') {
+    refreshCursorOnCtrl(false)
   }
 }
 
@@ -420,20 +427,38 @@ export function onPointerMove(event: PointerEvent) {
         }
       }
     }
-    if (
-      pickSt.picking.value ||
-      pickSt.selecting.value ||
-      mode.value === 'roi' ||
-      greenMaskSt.drawing.value ||
-      (mode.value === 'pointer' && event.ctrlKey)
-    ) {
-      cursor.value = 'crosshair'
-    } else {
-      const corner = detectCorner(cropBoxInView.value, mp)
-      const edge = detectEdge(cropBoxInView.value, mp)
-      cursor.value = resizeCursor[corner ?? edge ?? 'def']
-    }
+    cursor.value = idleCursor(mp, event.ctrlKey)
   }
+}
+
+/** 没有拖拽在进行时的光标：取色 / 框选 / 涂绿与指针模式按住 Ctrl 为十字，其余按是否压在 ROI 边角上 */
+function idleCursor(mp: Pos, ctrlKey: boolean) {
+  if (
+    pickSt.picking.value ||
+    pickSt.selecting.value ||
+    mode.value === 'roi' ||
+    greenMaskSt.drawing.value ||
+    (mode.value === 'pointer' && ctrlKey)
+  ) {
+    return 'crosshair'
+  }
+  const corner = detectCorner(cropBoxInView.value, mp)
+  const edge = detectEdge(cropBoxInView.value, mp)
+  return resizeCursor[corner ?? edge ?? 'def']
+}
+
+/** 按下 / 松开 Ctrl 时立即刷新光标，不必等下一次 pointermove；拖拽中或指针不在画布上时不动 */
+function refreshCursorOnCtrl(ctrlKey: boolean) {
+  const dragging =
+    [viewportDrag, cropBoxDrag, cornerDrag, cropBoxMoveDrag, selectDrag].some(
+      drag => drag.value.state
+    ) ||
+    greenMaskPointerDown.value ||
+    subjectSelectSt.drawing.value
+  if (dragging || !pointerInside.value) {
+    return
+  }
+  cursor.value = idleCursor(current.value, ctrlKey)
 }
 
 export function onPointerUp(event: PointerEvent) {

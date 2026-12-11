@@ -210,7 +210,7 @@ export default {
   'maa.crop.help.brush-size': 'Brush size − / + (in mask mode)',
   'maa.crop.help.title': 'Shortcuts',
   'maa.crop.help.drag': 'drag',
-  'maa.crop.help.new-roi': 'Draw a new ROI',
+  'maa.crop.help.new-roi': 'Draw a new ROI (in pointer mode)',
   'maa.crop.help.drag-roi': 'Drag ROI / edges',
   'maa.crop.help.move-roi': 'Move / resize ROI',
   'maa.crop.help.wheel': 'Wheel',

@@ -200,7 +200,7 @@ export default {
   'maa.crop.help.brush-size': '画笔大小 − / +（涂绿模式）',
   'maa.crop.help.title': '快捷操作',
   'maa.crop.help.drag': '拖拽',
-  'maa.crop.help.new-roi': '新建 ROI',
+  'maa.crop.help.new-roi': '新建 ROI（指针模式）',
   'maa.crop.help.drag-roi': '拖动 ROI / 边角',
   'maa.crop.help.move-roi': '移动 / 调整 ROI',
   'maa.crop.help.wheel': '滚轮',

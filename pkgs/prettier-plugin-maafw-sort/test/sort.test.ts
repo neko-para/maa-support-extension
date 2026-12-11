@@ -504,6 +504,210 @@ test("pipeline: auto_up / sub_name / wait_freezes / focus coverage", async () =>
     ]);
 });
 
+test("interface: 6.x fields (controller platforms/custom, preset controller/pretask, input_type)", async () => {
+    const out = await fmtJson(
+        {
+            controller: [
+                {
+                    custom: {config: {}, library: "x.so"},
+                    linux: {},
+                    gamepad: {},
+                    playcover: {},
+                    macos: {},
+                    win32: {},
+                    ios: {},
+                    adb: {},
+                    option: ["o"],
+                    platforms: ["windows"],
+                    type: "Custom",
+                    icon: "i",
+                    description: "d",
+                    label: "L",
+                    name: "c",
+                },
+            ],
+            option: {
+                o: {
+                    type: "input",
+                    label: "L",
+                    description: "d",
+                    icon: "i",
+                    inputs: [
+                        {
+                            password: true,
+                            pattern_msg: "m",
+                            verify: "v",
+                            pipeline_type: "string",
+                            input_type: "file",
+                            default: "d",
+                            icon: "i",
+                            description: "de",
+                            label: "L",
+                            name: "n",
+                        },
+                    ],
+                },
+            },
+            preset: [
+                {
+                    pretask: [{option: {p: "v"}, enabled: true, name: "pt"}],
+                    task: [{option: {}, enabled: false, name: "t"}],
+                    controller: ["c"],
+                    icon: "i",
+                    description: "d",
+                    label: "L",
+                    name: "p",
+                },
+            ],
+        },
+        "proj/interface.json",
+    );
+
+    const ctrl = (out.controller as Record<string, unknown>[])[0];
+    assert.deepEqual(keys(ctrl), [
+        "name",
+        "label",
+        "description",
+        "icon",
+        "type",
+        "platforms",
+        "option",
+        "adb",
+        "ios",
+        "win32",
+        "macos",
+        "playcover",
+        "gamepad",
+        "linux",
+        "custom",
+    ]);
+
+    const input = ((out.option as Record<string, Record<string, unknown>>).o.inputs as Record<string, unknown>[])[0];
+    assert.deepEqual(keys(input), [
+        "name",
+        "label",
+        "description",
+        "icon",
+        "default",
+        "input_type",
+        "pipeline_type",
+        "verify",
+        "pattern_msg",
+        "password",
+    ]);
+
+    const preset = (out.preset as Record<string, unknown>[])[0];
+    assert.deepEqual(keys(preset), [
+        "name",
+        "label",
+        "description",
+        "icon",
+        "controller",
+        "task",
+        "pretask",
+    ]);
+    assert.deepEqual(keys((preset.task as Record<string, unknown>[])[0]), [
+        "name",
+        "enabled",
+        "option",
+    ]);
+    assert.deepEqual(keys((preset.pretask as Record<string, unknown>[])[0]), [
+        "name",
+        "enabled",
+        "option",
+    ]);
+});
+
+test("pipeline: 6.x fields (target_method/begin_method/end_method/bind_timeout/condition/engine)", async () => {
+    const out = await fmtJson(
+        {
+            T: {
+                action: {
+                    type: "Swipe",
+                    param: {
+                        pressure: 1,
+                        contact: 0,
+                        only_hover: false,
+                        end_hold: 0,
+                        duration: 200,
+                        end_method: "Center",
+                        end_offset: [0],
+                        end: "e",
+                        begin_method: "Uniform",
+                        begin_offset: [0],
+                        begin: "b",
+                    },
+                },
+                recognition: {
+                    type: "OCR",
+                    param: {
+                        engine: "WeChatOCR",
+                        color_filter: "c",
+                        model: "m",
+                        only_rec: false,
+                        index: 0,
+                        order_by: "Horizontal",
+                        replace: [],
+                        threshold: 0.3,
+                        condition: "$2 > 50",
+                        expected: "x",
+                    },
+                },
+            },
+            U: {action: {type: "BindTarget", param: {bind_timeout: 20000, win32: {window_regex: "x"}}}},
+            V: {
+                action: {
+                    type: "Click",
+                    param: {pressure: 1, contact: 0, target_method: "Center", target_offset: [0], target: true},
+                },
+            },
+        },
+        "proj/pipeline/x.json",
+    );
+
+    const swipe = (out.T as Record<string, unknown>).action as Record<string, unknown>;
+    assert.deepEqual(keys(swipe.param), [
+        "begin",
+        "begin_offset",
+        "begin_method",
+        "end",
+        "end_offset",
+        "end_method",
+        "end_hold",
+        "only_hover",
+        "duration",
+        "contact",
+        "pressure",
+    ]);
+    const ocr = (out.T as Record<string, unknown>).recognition as Record<string, unknown>;
+    assert.deepEqual(keys(ocr.param), [
+        "expected",
+        "condition",
+        "replace",
+        "only_rec",
+        "model",
+        "color_filter",
+        "engine",
+        "threshold",
+        "order_by",
+        "index",
+    ]);
+
+    const bind = (out.U as Record<string, unknown>).action as Record<string, unknown>;
+    assert.deepEqual(keys(bind.param), [
+        "win32",
+        "bind_timeout",
+    ]);
+    const click = (out.V as Record<string, unknown>).action as Record<string, unknown>;
+    assert.deepEqual(keys(click.param), [
+        "target",
+        "target_offset",
+        "target_method",
+        "contact",
+        "pressure",
+    ]);
+});
+
 test("idempotency", async () => {
     const inputs: [
         value: unknown,

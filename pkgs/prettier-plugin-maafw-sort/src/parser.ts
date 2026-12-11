@@ -112,10 +112,12 @@ const recoKeys = [
   'connected',
 
   'expected',
+  'condition',
   'replace',
   'only_rec',
   'model',
   'color_filter',
+  'engine',
   'labels',
   'threshold',
   'count',
@@ -134,10 +136,13 @@ export const actKeys = [
 
   'target',
   'target_offset',
+  'target_method',
   'begin',
   'begin_offset',
+  'begin_method',
   'end',
   'end_offset',
+  'end_method',
 
   'end_hold',
   'only_hover',
@@ -166,15 +171,20 @@ export const actKeys = [
 
   'filename',
   'format',
-  'quality'
+  'quality',
+
+  'win32',
+  'bind_timeout'
 ]
 
 const swipeKeys = [
   'starting',
   'begin',
   'begin_offset',
+  'begin_method',
   'end',
   'end_offset',
+  'end_method',
   'duration',
   'end_hold',
   'only_hover',
@@ -323,12 +333,12 @@ function processPipelineRoot(node: Expression | PatternLike) {
   }
 }
 
-// 根序与各条目 key 顺序遵循 MaaFramework 协议文档正文的字段介绍顺序：
-// https://github.com/MaaXYZ/MaaFramework/blob/main/docs/zh_cn/3.3-ProjectInterfaceV2协议.md
-// （以 v2.10.1 / 2026-09 的 main 分支为准）。文档未记载的字段插在语义相邻
-// 位置：auto_update_* 来自 MFAWPF 生态与本仓库 Interface 类型；
-// default_controller/lock_controller 来自 MFAAvalonia；debug_session 来自
-// 本仓库 AgentRuntime。
+// 根序与各条目 key 顺序遵循 MaaFramework 协议文档正文的字段介绍顺序（PI 侧见
+// https://github.com/MaaXYZ/MaaFramework/blob/main/docs/zh_cn/3.3-ProjectInterfaceV2协议.md ，
+// 以 v2.12.1 / 2026-12 的 main 分支为准；pipeline 侧见 3.1 任务流水线协议）。
+// 文档未记载的字段插在语义相邻位置：auto_update_* 来自 MFAWPF 生态与本仓库
+// Interface 类型；default_controller/lock_controller 来自 MFAAvalonia；
+// debug_session 来自本仓库 AgentRuntime。
 const interfaceRootKeys = [
   'interface_version',
   'languages',
@@ -375,6 +385,7 @@ const controllerEntryKeys = [
   'icon',
 
   'type',
+  'platforms',
   'display_short_side',
   'display_long_side',
   'display_expand',
@@ -389,7 +400,8 @@ const controllerEntryKeys = [
   'macos',
   'playcover',
   'gamepad',
-  'linux'
+  'linux',
+  'custom'
 ]
 
 const resourceEntryKeys = [
@@ -442,6 +454,7 @@ const inputEntryKeys = [
   'description',
   'icon',
   'default',
+  'input_type',
   'pipeline_type',
   'verify',
   'pattern_msg',
@@ -450,7 +463,7 @@ const inputEntryKeys = [
 
 const hotkeyEntryKeys = ['name', 'label', 'description', 'icon', 'default']
 
-const presetEntryKeys = ['name', 'label', 'description', 'icon', 'task']
+const presetEntryKeys = ['name', 'label', 'description', 'icon', 'controller', 'task', 'pretask']
 
 const presetTaskEntryKeys = ['name', 'enabled', 'option']
 
@@ -570,7 +583,8 @@ function processInterfaceRoot(node: Expression) {
         break
       case 'preset':
         processEntryList(prop.value, presetEntryKeys, {
-          task: val => processEntryList(val, presetTaskEntryKeys)
+          task: val => processEntryList(val, presetTaskEntryKeys),
+          pretask: val => processEntryList(val, presetTaskEntryKeys)
         })
         break
       case 'group':

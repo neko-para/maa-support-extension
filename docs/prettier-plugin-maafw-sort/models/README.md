@@ -18,8 +18,8 @@ MaaFramework pipeline 文件的编辑者和 CI 流程。
 对 pipeline JSON/JSONC 文件中的任务对象进行规范化 key 排序：
 
 - 顶层任务 key 按标准顺序排列（任务名本身不排序）
-- `recognition` 子对象: `type` → `param`
-- `action` 子对象: `type` → `param`
+- `recognition` 子对象: `type` → `param`；识别参数按协议顺序（含 OCR 的 `condition` / `engine`）
+- `action` 子对象: `type` → `param`；动作参数按协议顺序（含 `target_method`、Swipe 的 `begin_method` / `end_method`、BindTarget 的 `win32` / `bind_timeout`）
 - `swipes` 数组、wait_freezes（对象或数组）、`focus` 对象的内部 key 排序
 - `all_of` / `any_of` 数组中的任务对象排序
 - `$` 前缀的 root field 不是任务，不参与排序
@@ -30,6 +30,7 @@ MaaFramework pipeline 文件的编辑者和 CI 流程。
 
 - 根级 key 遵循协议文档（ProjectInterfaceV2）的字段介绍顺序: `interface_version` → `languages` → 元信息（`name`/`label`/`mirrorchyan_*`/`telemetry` 等）→ `controller`（含 `default_controller`/`lock_controller`）→ `resource` → `pretask` → `agent` → `group` → `task` → `option` → `global_option` → `setting` → `import` → `preset`；`$` 前缀 root field（如 `$schema`）保持原位不参与排序
 - controller/resource/task/option/case/input/preset/preset-task/pretask/setting/agent/group 条目按各自标准 key 顺序
+- 覆盖 PI v2.10.3–v2.12.1 新增字段：`preset.controller` / `preset.pretask`、`option.inputs[].input_type`、`controller[].platforms` / `controller[].custom`
 - `pipeline_override` 内部按 Pipeline 任务排序规则处理；section 形状异常时退回递归查找 `pipeline_override` 兜底
 - `option` Record 与 `languages` 的 key 属于数据，不排序
 - 片段文件命名任意、不匹配 pattern，通过内容探测兜底（见下）

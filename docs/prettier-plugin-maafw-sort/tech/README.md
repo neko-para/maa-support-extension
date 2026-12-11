@@ -24,8 +24,10 @@ src/
 ```
 1. 遍历根对象，跳过 $ 前缀 root field
 2. 每个任务对象按标准 key 顺序排列:
-   desc/doc → enabled → max_hit → sub_name → recognition(及其参数) → inverse
-   → pre_wait_freezes/pre_delay → action(及其参数，含 contact/pressure/auto_up)
+   desc/doc → enabled → max_hit → sub_name → recognition(及其参数，含 OCR
+   condition/engine) → inverse
+   → pre_wait_freezes/pre_delay → action(及其参数，含 contact/pressure/auto_up、
+   target_method、begin_method/end_method、win32/bind_timeout)
    → anchor → repeat/repeat_wait_freezes/repeat_delay → post_wait_freezes/post_delay
    → timeout/rate_limit → next/on_error → focus/attach → ...
    all_of/any_of 的条目（内联识别定义）按同一任务级 orders 排序，
@@ -41,7 +43,8 @@ src/
 ```
 1. 根级 section 结构化遍历:
    - controller/resource/task/preset/group/pretask/setting 数组 → 每个条目按标准 key 顺序排序
-   - option Record → 每个 option 及其 cases/inputs 条目排序
+     （preset 支持 controller/pretask，controller 支持 platforms/custom）
+   - option Record → 每个 option 及其 cases/inputs 条目排序（inputs 支持 input_type）
    - agent/pretask 支持单对象或数组
 2. 各条目的 pipeline_override 走 Pipeline 模式；未知 section 或形状异常的
    已知 section 递归查找 pipeline_override 兜底

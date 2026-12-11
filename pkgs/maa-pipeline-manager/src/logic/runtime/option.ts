@@ -94,47 +94,16 @@ export function buildOption(
     return t('maa.pi.error.cannot-find-task', task.name)
   }
 
-  const pending: OptionTrace[] = []
-
-  for (const opt of data.global_option ?? []) {
-    pending.push({
-      name: opt,
-      from: 'global',
-      origin: ''
-    })
-  }
-
-  for (const opt of ctrlRt.option ?? []) {
-    pending.push({
-      name: opt,
-      from: 'controller',
-      origin: ctrlRt.name
-    })
-  }
-
-  for (const opt of resRt.option ?? []) {
-    pending.push({
-      name: opt,
-      from: 'resource',
-      origin: resRt.name
-    })
-  }
-
-  for (const opt of taskInfo.option ?? []) {
-    pending.push({
-      name: opt,
-      from: 'task',
-      origin: taskInfo.name
-    })
-  }
-
   const resolved: OptionTrace[] = []
   const resolvedOption = new Set<string>()
 
-  while (pending.length > 0) {
-    const opt = pending.shift()!
+  // 深度优先（先序遍历）：子选项紧跟在父选项之后展开，保证
+  // 1) 面板中嵌套项按层级归到父项下方，而不是堆到所有选项末尾；
+  // 2) pipeline_override 的应用顺序为深度优先，子项覆盖父项、同级按定义顺序，
+  //    且某一层级（global/controller/resource/task）的整棵子树完整排在其后层级之前。
+  const visit = (opt: OptionTrace): string | undefined => {
     if (resolvedOption.has(opt.name)) {
-      continue
+      return
     }
     resolved.push(opt)
     resolvedOption.add(opt.name)
@@ -149,11 +118,11 @@ export function buildOption(
       optMeta.controller &&
       !optMeta.controller.includes(ctrlRt.name)
     ) {
-      continue
+      return
     }
 
     if (optMeta.resource && !optMeta.resource.includes(resRt.name)) {
-      continue
+      return
     }
 
     if (!optMeta.type || optMeta.type === 'select' || optMeta.type === 'switch') {
@@ -162,11 +131,14 @@ export function buildOption(
         return t('maa.pi.error.cannot-resolve-option', opt.name)
       }
       for (const sub of caseMeta.option ?? []) {
-        pending.push({
+        const err = visit({
           name: sub,
           from: 'option',
           origin: opt.name
         })
+        if (err) {
+          return err
+        }
       }
     } else if (optMeta.type === 'checkbox') {
       const caseMetas = resolveCheckbox(task, opt.name, optMeta)
@@ -175,13 +147,57 @@ export function buildOption(
       }
       for (const caseMeta of caseMetas) {
         for (const sub of caseMeta.option ?? []) {
-          pending.push({
+          const err = visit({
             name: sub,
             from: 'option',
             origin: opt.name
           })
+          if (err) {
+            return err
+          }
         }
       }
+    }
+  }
+
+  const roots: OptionTrace[] = []
+
+  for (const opt of data.global_option ?? []) {
+    roots.push({
+      name: opt,
+      from: 'global',
+      origin: ''
+    })
+  }
+
+  for (const opt of ctrlRt.option ?? []) {
+    roots.push({
+      name: opt,
+      from: 'controller',
+      origin: ctrlRt.name
+    })
+  }
+
+  for (const opt of resRt.option ?? []) {
+    roots.push({
+      name: opt,
+      from: 'resource',
+      origin: resRt.name
+    })
+  }
+
+  for (const opt of taskInfo.option ?? []) {
+    roots.push({
+      name: opt,
+      from: 'task',
+      origin: taskInfo.name
+    })
+  }
+
+  for (const root of roots) {
+    const err = visit(root)
+    if (err) {
+      return err
     }
   }
 

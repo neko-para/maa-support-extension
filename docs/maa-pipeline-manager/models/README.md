@@ -91,10 +91,10 @@
 - `type: 'IOS'`（需 MaaFramework ≥ 5.16.0）用 `ios.udid`（用户配置优先于 interface 元数据）与元数据 `ios.screencap` / `ios.connection` / `ios.config` 组装 `[udid, screencap, connection, configJson]`，`screencap` 的 `Stream|ScreenshotService` 组合串按 `IOSScreencapMethod` 逐项按位或；`type: 'MacOS'`（需 MaaFramework ≥ 5.10.0）用用户配置 `macos.window_id` 与元数据 `macos.screencap` / `macos.input` 组装 `[window_id, screencap, input]`，默认 `ScreenCaptureKit` / `GlobalEvent`
 - 控制器的屏幕适配字段 `display_short_side` / `display_long_side` / `display_expand` / `display_raw` 会原样带入 controller runtime，由 maa-server 落到 MaaFramework 控制器；四者互斥
 - `buildResourceRuntime()` — 构建资源路径运行时
-- `buildOption()` — 解析选项依赖链
+- `buildOption()` — 解析选项依赖链，按**深度优先（先序遍历）**展开：子选项紧跟在父选项之后（而非堆到所有根选项末尾），该顺序同时决定 `pipeline_override` 的合并次序——父项先于子项、同级按定义顺序、`global/controller/resource/task` 各层的整棵子树依次排在其后层之前（后合并覆盖先合并）
 - `buildTaskRuntime()` — 构建带 pipeline override 的任务运行时
 
-Select、Switch 和 Checkbox 在用户未提供显式配置时均使用各自的 `default_case`。Checkbox 默认选中的 case 会参与子选项依赖解析和 `pipeline_override` 构建。
+Select、Switch 和 Checkbox 在用户未提供显式配置时均使用各自的 `default_case`。Checkbox 默认选中的 case 会参与子选项依赖解析和 `pipeline_override` 构建，其多个 case 的子选项按 `cases` 定义顺序展开。
 
 ### 8. 新增 controller 字段 checklist
 

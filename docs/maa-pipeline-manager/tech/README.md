@@ -81,7 +81,7 @@ src/
 │   ├── runtime/
 │   │   ├── controller.ts     # buildControllerRuntime()
 │   │   ├── resource.ts       # buildResourceRuntime()
-│   │   ├── option.ts         # buildOption() — 选项依赖链解析
+│   │   ├── option.ts         # buildOption() — 选项依赖链解析（深度优先先序）
 │   │   └── task.ts           # buildTaskRuntime() — 任务运行时组装
 │   └── index.ts              # ./logic 子路径入口
 └── diagnostic/               # 诊断引擎

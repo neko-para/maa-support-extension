@@ -57,9 +57,11 @@ canvasSt.addDrawStep(drawResultSt.drawStep)
 
 window.addEventListener('keydown', controlSt.onKeyDown)
 window.addEventListener('keyup', controlSt.onKeyUp)
+window.addEventListener('blur', controlSt.onWindowBlur)
 onUnmounted(() => {
   window.removeEventListener('keydown', controlSt.onKeyDown)
   window.removeEventListener('keyup', controlSt.onKeyUp)
+  window.removeEventListener('blur', controlSt.onWindowBlur)
 })
 
 // 有激活模式时隐藏缩略图条（模式名称与操作交给底部模式条）；roi 仍是 ROI 语境，不隐藏

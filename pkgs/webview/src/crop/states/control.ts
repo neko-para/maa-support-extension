@@ -233,14 +233,8 @@ export function onKeyUp(event: KeyboardEvent) {
   }
 }
 
-/**
- * 面板失焦（焦点切到编辑器或别的窗口）后，按着的空格松开时 keyup 发不到这里。
- * 失焦即视为松开，免得回来后左键拖拽一直是平移，直到再按一次空格
- */
 export function onWindowBlur() {
-  if (!spacePan.value) {
-    return
-  }
+  // 在面板外松开 Ctrl 或空格时收不到 keyup，失焦时一并重置平移状态和空闲光标。
   spacePan.value = false
   refreshIdleCursor(false)
 }

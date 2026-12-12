@@ -165,7 +165,7 @@ function onMore(key: string) {
 
     <!-- 右栏切换移进右栏壳（标签页 + 折叠竖条）；这里只留帮助 -->
     <n-flex align="center" :size="6" :wrap="false">
-      <n-popover trigger="click" placement="bottom-end">
+      <n-popover trigger="click" placement="bottom-end" scrollable style="max-height: 70vh">
         <template #trigger>
           <n-button size="small" quaternary :aria-label="t('maa.crop.help.title')">
             <template #icon>

@@ -117,6 +117,8 @@ export function onKeyDown(event: KeyboardEvent) {
     } else if (!isEditableTarget(event.target)) {
       clearRoi()
     }
+    // 模式或 ROI 变了，左键拖拽的效果跟着变，光标立即刷新
+    refreshIdleCursor(event.ctrlKey)
     return
   }
 
@@ -151,29 +153,29 @@ export function onKeyDown(event: KeyboardEvent) {
     case 'v':
     case 'V':
       exitMode()
-      return
+      break
     case 'p':
     case 'P':
       pickSt.start()
-      return
+      break
     case 'r':
     case 'R':
       if (imageSt.element.value) {
         setMode('roi')
       }
-      return
+      break
     case 's':
     case 'S':
       if (imageSt.element.value) {
         pickSt.startSelect()
       }
-      return
+      break
     case 'm':
     case 'M':
       if (imageSt.element.value) {
         greenMaskSt.start()
       }
-      return
+      break
     case 'l':
     case 'L':
       if (imageSt.element.value) {
@@ -213,9 +215,13 @@ export function onKeyDown(event: KeyboardEvent) {
         Size.from(box.size.w, box.size.h)
       )
       event.preventDefault()
-      return
+      break
     }
+    default:
+      return
   }
+  // 走到这里的是切换模式与方向键微调：左键拖拽的效果可能变了，立即刷新光标，不必等下一次 pointermove
+  refreshIdleCursor(false)
 }
 
 export function onKeyUp(event: KeyboardEvent) {
@@ -472,7 +478,10 @@ function idleCursor(mp: Pos, ctrlKey: boolean) {
   return resizeCursor[corner ?? edge ?? 'def']
 }
 
-/** 按下 / 松开 Ctrl 或空格时立即刷新光标，不必等下一次 pointermove；拖拽中或指针不在画布上时不动 */
+/**
+ * 按键改变了左键拖拽的效果时（按下 / 松开 Ctrl 或空格、切换模式、Esc、方向键微调）立即刷新光标，
+ * 不必等下一次 pointermove；拖拽中或指针不在画布上时不动
+ */
 function refreshIdleCursor(ctrlKey: boolean) {
   const dragging =
     [viewportDrag, cropBoxDrag, cornerDrag, cropBoxMoveDrag, selectDrag].some(

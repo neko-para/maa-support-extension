@@ -115,22 +115,31 @@ function toggle(m: modeSt.CropMode) {
 
     <div style="flex: 1"></div>
 
-    <n-popover v-model:show="helpShown" trigger="manual" placement="right-start">
+    <n-popover
+      v-model:show="helpShown"
+      trigger="manual"
+      placement="right-start"
+      scrollable
+      style="max-height: calc(100vh - 16px)"
+    >
       <template #trigger>
-        <Tooltip trigger="hover" placement="right">
-          <template #trigger>
-            <button
-              class="rail-btn"
-              :class="{ 'is-active': helpShown }"
-              :aria-pressed="helpShown"
-              :aria-label="`${t('maa.crop.help.title')} (?)`"
-              @click="helpShown = !helpShown"
-            >
-              <n-icon><help-outline-outlined></help-outline-outlined></n-icon>
-            </button>
-          </template>
-          {{ t('maa.crop.help.title') }} · ?
-        </Tooltip>
+        <!-- 浮层按触发位的 DOM 元素定位；AppTooltip 渲染出的根不是元素，直接放进来会定位失败、浮层钉在左上角 -->
+        <div class="rail-help">
+          <Tooltip trigger="hover" placement="right">
+            <template #trigger>
+              <button
+                class="rail-btn"
+                :class="{ 'is-active': helpShown }"
+                :aria-pressed="helpShown"
+                :aria-label="`${t('maa.crop.help.title')} (?)`"
+                @click="helpShown = !helpShown"
+              >
+                <n-icon><help-outline-outlined></help-outline-outlined></n-icon>
+              </button>
+            </template>
+            {{ t('maa.crop.help.title') }} · ?
+          </Tooltip>
+        </div>
       </template>
       <div class="help">
         <div class="help-title">{{ t('maa.crop.help.title') }}</div>
@@ -184,6 +193,11 @@ function toggle(m: modeSt.CropMode) {
 .rail-btn:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/* 帮助浮层的定位锚点：只包住按钮，用 flex 免得按钮下方多出行高 */
+.rail-help {
+  display: flex;
 }
 
 .help {

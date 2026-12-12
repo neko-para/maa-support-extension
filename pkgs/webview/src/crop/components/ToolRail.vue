@@ -15,6 +15,7 @@ import * as imageSt from '../states/image'
 import * as modeSt from '../states/mode'
 import * as pickSt from '../states/pick'
 import { helpShown } from '../states/visible'
+import { shortcuts } from '../utils/shortcuts'
 
 /**
  * 左侧工具轨：模式单选（指针/点选/框选/涂绿）+ 底部帮助。
@@ -87,19 +88,6 @@ function toggle(m: modeSt.CropMode) {
       modeSt.setMode(m)
   }
 }
-
-const shortcuts = computed(() => [
-  ['V / R / P / S / M', t('maa.crop.help.mode-keys')],
-  [t('maa.crop.help.drag-roi'), t('maa.crop.help.move-roi')],
-  ['Ctrl + ' + t('maa.crop.help.drag'), t('maa.crop.help.new-roi')],
-  [t('maa.crop.help.wheel'), t('maa.crop.help.zoom')],
-  [t('maa.crop.help.middle-drag'), t('maa.crop.help.pan')],
-  ['[ / ]', t('maa.crop.help.brush-size')],
-  ['Esc', t('maa.crop.help.esc')],
-  ['Ctrl + Enter', t('maa.crop.help.run-test')],
-  ['←↑↓→', t('maa.crop.help.nudge')],
-  ['?', t('maa.crop.help.title')]
-])
 </script>
 
 <template>

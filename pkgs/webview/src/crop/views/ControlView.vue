@@ -16,6 +16,7 @@ import * as controlSt from '../states/control'
 import * as imageSt from '../states/image'
 import * as settingsSt from '../states/settings'
 import { revealExport } from '../states/visible'
+import { shortcuts } from '../utils/shortcuts'
 
 const hasImage = computed(() => !!imageSt.data.value)
 const hasRoi = computed(() => {
@@ -77,16 +78,6 @@ function onMore(key: string) {
       break
   }
 }
-
-const shortcuts = computed(() => [
-  ['Ctrl + ' + t('maa.crop.help.drag'), t('maa.crop.help.new-roi')],
-  [t('maa.crop.help.drag-roi'), t('maa.crop.help.move-roi')],
-  [t('maa.crop.help.wheel'), t('maa.crop.help.zoom')],
-  [t('maa.crop.help.middle-drag'), t('maa.crop.help.pan')],
-  ['Esc', t('maa.crop.help.esc')],
-  ['Ctrl + Enter', t('maa.crop.help.run-test')],
-  ['L', t('maa.crop.help.loupe')]
-])
 </script>
 
 <template>

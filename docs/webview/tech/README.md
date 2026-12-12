@@ -64,6 +64,7 @@ src/
 │   │   ├── copy.ts         # 写剪贴板 + 短暂的「已复制」状态
 │   │   ├── pipelineSnippet.ts # ColorMatch/template 片段的 v1/v2 两种输出
 │   │   ├── recoDetail.ts   # 识别详情字段取值与一行摘要
+│   │   ├── shortcuts.ts    # 快捷键帮助列表（顶栏与工具轨两处「?」浮层共用的唯一数据源）
 │   │   ├── detect.ts       # 选框角/边命中检测
 │   │   ├── pointerAction.ts # 按下指针做什么（模式 + 按键 + 修饰键 → 工具/平移/新建 ROI/调整）与对应空闲光标，control.ts 的按下与光标共用
 │   │   ├── autoMaskCore.ts # 自动涂绿纯函数（背景估计、边缘泛洪、外扩）

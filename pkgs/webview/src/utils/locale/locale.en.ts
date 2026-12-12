@@ -162,11 +162,9 @@ export default {
   'maa.crop.overlay.empty-screencap': 'Screencap from device',
   'maa.crop.overlay.empty-upload': 'Open local image',
   'maa.crop.overlay.empty-steps':
-    'Typical flow: screencap → drag to box the target → try it in Recognition Test on the right, or Save it as a template image',
+    'Typical flow: screencap → Ctrl + drag to box the target → try it in Recognition Test on the right, or Save it as a template image',
   'maa.crop.overlay.empty-drop':
     'You can also drop an image here; right-click a PNG in the resource explorer to open this panel',
-  'maa.crop.overlay.hint':
-    'Drag to draw ROI · drag box or edges to adjust · wheel to zoom · Ctrl/middle-drag to pan',
   'maa.crop.overlay.mode-picking':
     'Pick color: click the image to sample, click again for more points',
   'maa.crop.overlay.mode-selecting': 'Pick by area: drag a rectangle to sample many pixels',
@@ -219,14 +217,15 @@ export default {
   'maa.crop.rail.mask': 'Green mask',
   'maa.crop.help.mode-keys': 'Switch mode (pointer / draw ROI / pick / area pick / mask)',
   'maa.crop.help.brush-size': 'Brush size − / + (in mask mode)',
+  'maa.crop.help.eraser': 'Toggle eraser (in mask mode)',
   'maa.crop.help.title': 'Shortcuts',
   'maa.crop.help.drag': 'drag',
-  'maa.crop.help.new-roi': 'Draw a new ROI',
+  'maa.crop.help.new-roi': 'Draw a new ROI (in pointer mode)',
   'maa.crop.help.drag-roi': 'Drag ROI / edges',
   'maa.crop.help.move-roi': 'Move / resize ROI',
   'maa.crop.help.wheel': 'Wheel',
   'maa.crop.help.zoom': 'Zoom',
-  'maa.crop.help.middle-drag': 'Ctrl / middle-drag',
+  'maa.crop.help.pan-keys': 'Space / middle-drag',
   'maa.crop.help.pan': 'Pan',
   'maa.crop.help.esc': 'Exit the current mode; clears the ROI when no mode is active (undoable)',
   'maa.crop.help.run-test': 'Run recognition test',
@@ -387,7 +386,7 @@ export default {
   'maa.crop.tooltip.settings': 'Toggle the Settings panel',
   'maa.crop.tooltip.tools': 'Toggle the Tools panel',
   'maa.crop.roi-empty': 'none',
-  'maa.crop.tooltip.roi-empty': 'Drag on the canvas to draw an ROI',
+  'maa.crop.tooltip.roi-empty': 'Ctrl + drag on the canvas (or press R, then drag) to draw an ROI',
   'maa.crop.tooltip.roi': 'Current ROI [x, y, w, h], click to copy',
   'maa.crop.tooltip.paste-roi': 'Paste [x, y, w, h] from the clipboard as ROI',
   'maa.crop.tooltip.history':

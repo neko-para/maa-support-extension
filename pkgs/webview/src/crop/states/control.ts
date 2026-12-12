@@ -10,6 +10,8 @@ import {
   edgeSide,
   resizeCursor
 } from '../utils/detect'
+import { keyDownAction } from '../utils/keyAction'
+import { pressAction, pressCursor } from '../utils/pointerAction'
 import { extractRect } from '../utils/rect'
 import * as greenMaskSt from './greenMask'
 import * as imageSt from './image'
@@ -115,11 +117,32 @@ export function onKeyDown(event: KeyboardEvent) {
     } else if (!isEditableTarget(event.target)) {
       clearRoi()
     }
+    // 模式或 ROI 变了，左键拖拽的效果跟着变，光标立即刷新
+    refreshIdleCursor(event.ctrlKey)
     return
   }
 
+  if (event.key === 'Control') {
+    refreshIdleCursor(true)
+    return
+  }
+
+  const action = keyDownAction({
+    key: event.key,
+    ctrlKey: event.ctrlKey,
+    metaKey: event.metaKey,
+    altKey: event.altKey,
+    editable: isEditableTarget(event.target)
+  })
+  if (action === 'space-pan') {
+    // 按住空格临时平移：仅记录标志，pointerdown 里按按钮处理。先按住 Ctrl 再按空格也走这里
+    spacePan.value = true
+    refreshIdleCursor(event.ctrlKey)
+    event.preventDefault()
+    return
+  }
   // 输入框/下拉里不打断打字；Ctrl/Meta 组合键归各自功能，这里只管裸键
-  if (event.ctrlKey || event.metaKey || event.altKey || isEditableTarget(event.target)) {
+  if (action !== 'shortcut') {
     return
   }
 
@@ -130,29 +153,29 @@ export function onKeyDown(event: KeyboardEvent) {
     case 'v':
     case 'V':
       exitMode()
-      return
+      break
     case 'p':
     case 'P':
       pickSt.start()
-      return
+      break
     case 'r':
     case 'R':
       if (imageSt.element.value) {
         setMode('roi')
       }
-      return
+      break
     case 's':
     case 'S':
       if (imageSt.element.value) {
         pickSt.startSelect()
       }
-      return
+      break
     case 'm':
     case 'M':
       if (imageSt.element.value) {
         greenMaskSt.start()
       }
-      return
+      break
     case 'l':
     case 'L':
       if (imageSt.element.value) {
@@ -175,11 +198,6 @@ export function onKeyDown(event: KeyboardEvent) {
         greenMaskSt.brushSize.value = Math.min(50, greenMaskSt.brushSize.value + 2)
       }
       return
-    case ' ':
-      // 按住空格临时平移：仅记录标志，pointerdown 里按按钮处理
-      spacePan.value = true
-      event.preventDefault()
-      return
     case 'ArrowUp':
     case 'ArrowDown':
     case 'ArrowLeft':
@@ -197,15 +215,34 @@ export function onKeyDown(event: KeyboardEvent) {
         Size.from(box.size.w, box.size.h)
       )
       event.preventDefault()
-      return
+      break
     }
+    default:
+      return
   }
+  // 走到这里的是切换模式与方向键微调：左键拖拽的效果可能变了，立即刷新光标，不必等下一次 pointermove
+  refreshIdleCursor(false)
 }
 
 export function onKeyUp(event: KeyboardEvent) {
   if (event.key === ' ') {
     spacePan.value = false
+    refreshIdleCursor(event.ctrlKey)
+  } else if (event.key === 'Control') {
+    refreshIdleCursor(false)
   }
+}
+
+/**
+ * 面板失焦（焦点切到编辑器或别的窗口）后，按着的空格松开时 keyup 发不到这里。
+ * 失焦即视为松开，免得回来后左键拖拽一直是平移，直到再按一次空格
+ */
+export function onWindowBlur() {
+  if (!spacePan.value) {
+    return
+  }
+  spacePan.value = false
+  refreshIdleCursor(false)
 }
 
 export function onWheel(event: WheelEvent) {
@@ -231,7 +268,14 @@ export function onPointerDown(event: PointerEvent) {
     active.blur()
   }
 
-  if (greenMaskSt.drawing.value && event.button === 0) {
+  const action = pressAction({
+    mode: mode.value,
+    button: event.button,
+    ctrlKey: event.ctrlKey,
+    spacePan: spacePan.value
+  })
+
+  if (action === 'tool' && greenMaskSt.drawing.value) {
     const pos = viewport.value.fromView(mp)
     if (greenMaskSt.tool.value === 'rect') {
       greenMaskSt.beginRect(pos.x, pos.y)
@@ -243,7 +287,7 @@ export function onPointerDown(event: PointerEvent) {
     return
   }
 
-  if (subjectSelectSt.active.value && event.button === 0) {
+  if (action === 'tool' && subjectSelectSt.active.value) {
     const pos = viewport.value.fromView(mp)
     subjectSelectSt.begin(pos)
     cursor.value = 'crosshair'
@@ -251,7 +295,7 @@ export function onPointerDown(event: PointerEvent) {
     return
   }
 
-  if (pickSt.picking.value && event.button === 0) {
+  if (action === 'tool' && pickSt.picking.value) {
     const img = imageSt.element.value
     if (img) {
       const modelPos = viewport.value.fromView(mp)
@@ -272,32 +316,28 @@ export function onPointerDown(event: PointerEvent) {
     return
   }
 
-  if (pickSt.selecting.value && event.button === 0) {
+  if (action === 'tool' && pickSt.selecting.value) {
     selectDrag.value.down(mp, mp, event, viewport.value)
     cursor.value = 'crosshair'
     return
   }
 
-  if (event.button === 1) {
+  if (action === 'pan') {
+    // 中键、按住空格，以及除「指针模式 + Ctrl + 左键」外的 Ctrl 拖拽
     viewportDrag.value.down(mp, viewport.value.offset, event)
     cursor.value = 'grab'
     return
   }
 
-  if (event.ctrlKey || spacePan.value) {
-    // Ctrl + 拖拽或按住空格 + 拖拽 = 平移：高频操作（框选）不需要修饰键，避免误触取景移动
-    viewportDrag.value.down(mp, viewport.value.offset, event)
-    cursor.value = 'grab'
-    return
-  }
-
-  if (mode.value === 'roi') {
+  if (action === 'new-roi') {
     // 「框选 ROI」模式：任何拖拽都创建新选区，不区分图像内外
+    // 指针模式下 Ctrl + 左键拖拽临时新建 ROI，松手仍留在指针模式，免去 R / V 来回切换
     cropBoxDrag.value.down(mp, mp, event, viewport.value)
     cursor.value = 'crosshair'
     return
   }
 
+  // 以下为 edit：按命中位置分为调整边角、移动 ROI、平移视野
   const corner = detectCorner(cropBoxInView.value, mp)
   if (corner) {
     cornerDragTarget.value = corner
@@ -322,7 +362,7 @@ export function onPointerDown(event: PointerEvent) {
     return
   }
 
-  // pointer 模式：空白处拖拽 = 平移视野（新建 ROI 用 R 框选模式）
+  // 空白处拖拽 = 平移视野（新建 ROI 用 Ctrl + 左键拖拽或 R 框选模式）
   viewportDrag.value.down(mp, viewport.value.offset, event)
   cursor.value = 'grab'
 }
@@ -419,25 +459,54 @@ export function onPointerMove(event: PointerEvent) {
         }
       }
     }
-    if (
-      pickSt.picking.value ||
-      pickSt.selecting.value ||
-      mode.value === 'roi' ||
-      greenMaskSt.drawing.value
-    ) {
-      cursor.value = 'crosshair'
-    } else {
-      const corner = detectCorner(cropBoxInView.value, mp)
-      const edge = detectEdge(cropBoxInView.value, mp)
-      cursor.value = resizeCursor[corner ?? edge ?? 'def']
-    }
+    cursor.value = idleCursor(mp, event.ctrlKey)
   }
+}
+
+/**
+ * 没有拖拽在进行时的光标：与 onPointerDown 用同一个 pressAction 判定「此刻按下左键会做什么」，
+ * 新建 ROI 与工具为十字、平移为抓手，常规拖拽再按是否压在 ROI 边角上
+ */
+function idleCursor(mp: Pos, ctrlKey: boolean) {
+  const action = pressAction({ mode: mode.value, button: 0, ctrlKey, spacePan: spacePan.value })
+  const fixed = pressCursor(action)
+  if (fixed) {
+    return fixed
+  }
+  const corner = detectCorner(cropBoxInView.value, mp)
+  const edge = detectEdge(cropBoxInView.value, mp)
+  return resizeCursor[corner ?? edge ?? 'def']
+}
+
+/**
+ * 按键改变了左键拖拽的效果时（按下 / 松开 Ctrl 或空格、切换模式、Esc、方向键微调）立即刷新光标，
+ * 不必等下一次 pointermove；拖拽中或指针不在画布上时不动
+ */
+function refreshIdleCursor(ctrlKey: boolean) {
+  const dragging =
+    [viewportDrag, cropBoxDrag, cornerDrag, cropBoxMoveDrag, selectDrag].some(
+      drag => drag.value.state
+    ) ||
+    greenMaskPointerDown.value ||
+    subjectSelectSt.drawing.value
+  if (dragging || !pointerInside.value) {
+    return
+  }
+  cursor.value = idleCursor(current.value, ctrlKey)
 }
 
 export function onPointerUp(event: PointerEvent) {
   const mp = Pos.fromEvent(event)
   current.value = mp
 
+  endDrag(event)
+  // 松手后按收尾后的模式与此刻的修饰键恢复光标，不必等下一次 pointermove；
+  // 也覆盖了拖拽途中先松开 Ctrl / 空格的顺序（那时 keyup 因拖拽中跳过了刷新）
+  cursor.value = idleCursor(mp, event.ctrlKey)
+}
+
+/** 结束正在进行的拖拽；框选取色、圈选收尾时可能退回指针模式 */
+function endDrag(event: PointerEvent) {
   if (greenMaskPointerDown.value) {
     if (greenMaskSt.tool.value === 'rect') {
       greenMaskSt.commitRect()
@@ -452,13 +521,11 @@ export function onPointerUp(event: PointerEvent) {
   if (subjectSelectSt.drawing.value) {
     subjectSelectSt.finish(imageSt.size.value.w, imageSt.size.value.h)
     ;(event.target as Element).releasePointerCapture(event.pointerId)
-    cursor.value = 'crosshair'
     return
   }
 
   if (selectDrag.value.state) {
     selectDrag.value.up(event)
-    cursor.value = 'default'
 
     if (pickSt.selectBox.value) {
       const img = imageSt.element.value
@@ -488,7 +555,6 @@ export function onPointerUp(event: PointerEvent) {
   for (const drag of [viewportDrag, cropBoxDrag, cornerDrag, cropBoxMoveDrag]) {
     if (drag.value.state) {
       drag.value.up(event)
-      cursor.value = 'default'
       break
     }
   }

@@ -15,6 +15,7 @@ import * as imageSt from '../states/image'
 import * as modeSt from '../states/mode'
 import * as pickSt from '../states/pick'
 import { helpShown } from '../states/visible'
+import { shortcuts } from '../utils/shortcuts'
 
 /**
  * 左侧工具轨：模式单选（指针/点选/框选/涂绿）+ 底部帮助。
@@ -87,19 +88,6 @@ function toggle(m: modeSt.CropMode) {
       modeSt.setMode(m)
   }
 }
-
-const shortcuts = computed(() => [
-  ['V / R / P / S / M', t('maa.crop.help.mode-keys')],
-  [t('maa.crop.help.drag-roi'), t('maa.crop.help.move-roi')],
-  ['Ctrl + ' + t('maa.crop.help.drag'), t('maa.crop.help.pan')],
-  [t('maa.crop.help.wheel'), t('maa.crop.help.zoom')],
-  [t('maa.crop.help.middle-drag'), t('maa.crop.help.pan')],
-  ['[ / ]', t('maa.crop.help.brush-size')],
-  ['Esc', t('maa.crop.help.esc')],
-  ['Ctrl + Enter', t('maa.crop.help.run-test')],
-  ['←↑↓→', t('maa.crop.help.nudge')],
-  ['?', t('maa.crop.help.title')]
-])
 </script>
 
 <template>
@@ -127,22 +115,31 @@ const shortcuts = computed(() => [
 
     <div style="flex: 1"></div>
 
-    <n-popover v-model:show="helpShown" trigger="manual" placement="right-start">
+    <n-popover
+      v-model:show="helpShown"
+      trigger="manual"
+      placement="right-start"
+      scrollable
+      style="max-height: calc(100vh - 16px)"
+    >
       <template #trigger>
-        <Tooltip trigger="hover" placement="right">
-          <template #trigger>
-            <button
-              class="rail-btn"
-              :class="{ 'is-active': helpShown }"
-              :aria-pressed="helpShown"
-              :aria-label="`${t('maa.crop.help.title')} (?)`"
-              @click="helpShown = !helpShown"
-            >
-              <n-icon><help-outline-outlined></help-outline-outlined></n-icon>
-            </button>
-          </template>
-          {{ t('maa.crop.help.title') }} · ?
-        </Tooltip>
+        <!-- 浮层按触发位的 DOM 元素定位；AppTooltip 渲染出的根不是元素，直接放进来会定位失败、浮层钉在左上角 -->
+        <div class="rail-help">
+          <Tooltip trigger="hover" placement="right">
+            <template #trigger>
+              <button
+                class="rail-btn"
+                :class="{ 'is-active': helpShown }"
+                :aria-pressed="helpShown"
+                :aria-label="`${t('maa.crop.help.title')} (?)`"
+                @click="helpShown = !helpShown"
+              >
+                <n-icon><help-outline-outlined></help-outline-outlined></n-icon>
+              </button>
+            </template>
+            {{ t('maa.crop.help.title') }} · ?
+          </Tooltip>
+        </div>
       </template>
       <div class="help">
         <div class="help-title">{{ t('maa.crop.help.title') }}</div>
@@ -196,6 +193,11 @@ const shortcuts = computed(() => [
 .rail-btn:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/* 帮助浮层的定位锚点：只包住按钮，用 flex 免得按钮下方多出行高 */
+.rail-help {
+  display: flex;
 }
 
 .help {

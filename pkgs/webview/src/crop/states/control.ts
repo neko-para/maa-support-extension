@@ -10,6 +10,7 @@ import {
   edgeSide,
   resizeCursor
 } from '../utils/detect'
+import { keyDownAction } from '../utils/keyAction'
 import { pressAction, pressCursor } from '../utils/pointerAction'
 import { extractRect } from '../utils/rect'
 import * as greenMaskSt from './greenMask'
@@ -124,8 +125,22 @@ export function onKeyDown(event: KeyboardEvent) {
     return
   }
 
+  const action = keyDownAction({
+    key: event.key,
+    ctrlKey: event.ctrlKey,
+    metaKey: event.metaKey,
+    altKey: event.altKey,
+    editable: isEditableTarget(event.target)
+  })
+  if (action === 'space-pan') {
+    // 按住空格临时平移：仅记录标志，pointerdown 里按按钮处理。先按住 Ctrl 再按空格也走这里
+    spacePan.value = true
+    refreshIdleCursor(event.ctrlKey)
+    event.preventDefault()
+    return
+  }
   // 输入框/下拉里不打断打字；Ctrl/Meta 组合键归各自功能，这里只管裸键
-  if (event.ctrlKey || event.metaKey || event.altKey || isEditableTarget(event.target)) {
+  if (action !== 'shortcut') {
     return
   }
 
@@ -180,12 +195,6 @@ export function onKeyDown(event: KeyboardEvent) {
       if (mode.value === 'mask') {
         greenMaskSt.brushSize.value = Math.min(50, greenMaskSt.brushSize.value + 2)
       }
-      return
-    case ' ':
-      // 按住空格临时平移：仅记录标志，pointerdown 里按按钮处理
-      spacePan.value = true
-      refreshIdleCursor(event.ctrlKey)
-      event.preventDefault()
       return
     case 'ArrowUp':
     case 'ArrowDown':

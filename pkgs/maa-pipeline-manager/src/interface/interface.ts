@@ -290,9 +290,6 @@ export class InterfaceBundle extends EventEmitter<{
         this.emit('switchActiveFinished')
         return // paths not changed
       }
-      for (const content of this.imports) {
-        content.stop()
-      }
       for (const bundle of this.bundles) {
         bundle.stop()
       }

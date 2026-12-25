@@ -30,7 +30,9 @@ const entry = `
 `
 
 async function fixture(t: TestContext): Promise<string> {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'maa-pr92-cli-machine-test-'))
+  const root = await fs.realpath(
+    await fs.mkdtemp(path.join(os.tmpdir(), 'maa-pr92-cli-machine-test-'))
+  )
   t.after(() => fs.rm(root, { recursive: true, force: true }))
   return root
 }

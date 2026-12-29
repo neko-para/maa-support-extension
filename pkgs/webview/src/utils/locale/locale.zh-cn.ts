@@ -125,7 +125,7 @@ export default {
   'maa.task.config.add-dialog-title': '添加任务',
   'maa.task.config.add-dialog-search': '按名称 / label / 描述搜索',
   'maa.task.config.add-selected': '添加所选 ({0})',
-  'maa.task.config.already-added': '已添加',
+  'maa.task.config.already-added': '已添加 {0} 次',
   'maa.task.config.cancel': '取消',
   'maa.task.config.confirm': '确定',
   'maa.task.config.confirm-clear-title': '清空任务',

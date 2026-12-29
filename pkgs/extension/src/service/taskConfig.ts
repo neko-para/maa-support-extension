@@ -126,6 +126,19 @@ export function ensureUniqueTaskKeys(entries: TaskConfigEntry[]) {
   return changed
 }
 
+/** 按名称追加任务；同名任务允许共存，各自持有独立 `__key` 与选项。 */
+export function appendTaskConfigs(tasks: TaskConfig[], names: string[]) {
+  let changed = false
+  for (const name of names) {
+    if (!name) {
+      continue
+    }
+    tasks.push({ name, option: {}, __key: v4() })
+    changed = true
+  }
+  return changed
+}
+
 export function sortTaskConfigEntries(entries: TaskConfigEntry[]) {
   return [...entries].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
 }

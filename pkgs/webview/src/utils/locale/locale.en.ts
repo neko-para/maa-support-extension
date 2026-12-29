@@ -129,7 +129,7 @@ export default {
   'maa.task.config.add-dialog-title': 'Add tasks',
   'maa.task.config.add-dialog-search': 'Search by name / label / description',
   'maa.task.config.add-selected': 'Add selected ({0})',
-  'maa.task.config.already-added': 'Added',
+  'maa.task.config.already-added': 'Added {0} time(s)',
   'maa.task.config.cancel': 'Cancel',
   'maa.task.config.confirm': 'Confirm',
   'maa.task.config.confirm-clear-title': 'Clear tasks',

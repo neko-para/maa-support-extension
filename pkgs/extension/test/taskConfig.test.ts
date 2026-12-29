@@ -6,6 +6,7 @@ import test from 'node:test'
 
 import {
   type TaskConfigEntry,
+  appendTaskConfigs,
   applyTaskConfigOrder,
   createTaskConfigEntry,
   ensureUniqueTaskKeys,
@@ -130,6 +131,20 @@ test('ensureUniqueTaskKeys makes keys unique across configurations', () => {
   assert.notEqual(first.task[0].__key, second.task[0].__key)
   assert.ok(first.task[1].__key)
   assert.equal(new Set([first.task[0].__key, first.task[1].__key, second.task[0].__key]).size, 3)
+})
+
+test('appendTaskConfigs allows repeated task names with independent keys and options', () => {
+  const entry = createTaskConfigEntry('same-name', 0)
+  assert.equal(appendTaskConfigs(entry.task, ['开始唤醒', '开始唤醒']), true)
+  assert.deepEqual(
+    entry.task.map(task => task.name),
+    ['开始唤醒', '开始唤醒']
+  )
+  assert.notEqual(entry.task[0].__key, entry.task[1].__key)
+  assert.deepEqual(entry.task[0].option, {})
+  assert.deepEqual(entry.task[1].option, {})
+  assert.equal(appendTaskConfigs(entry.task, ['']), false)
+  assert.equal(entry.task.length, 2)
 })
 
 test('applyTaskConfigOrder reorders entries and rejects invalid id sets', () => {

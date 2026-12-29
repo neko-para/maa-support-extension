@@ -40,6 +40,7 @@ import {
 } from './registry'
 import {
   type TaskConfigEntry,
+  appendTaskConfigs,
   applyTaskConfigOrder,
   createTaskConfigEntry,
   deleteTaskConfigEntry,
@@ -511,19 +512,7 @@ export class InterfaceService extends BaseService {
     if (!active) {
       return this.taskFail(t('maa.task.config.error.no-interface'))
     }
-    let changed = false
-    for (const name of names) {
-      if (!name || active.task.some(task => task.name === name)) {
-        continue
-      }
-      active.task.push({
-        name,
-        option: {},
-        __key: v4()
-      })
-      changed = true
-    }
-    return changed ? this.commitTaskConfigs() : this.taskOk()
+    return appendTaskConfigs(active.task, names) ? this.commitTaskConfigs() : this.taskOk()
   }
 
   async removeTasks(keys: string[]): Promise<TaskActionResult> {

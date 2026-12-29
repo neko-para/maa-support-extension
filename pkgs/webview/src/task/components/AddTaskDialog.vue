@@ -42,8 +42,12 @@ const selected = ref<string[]>([])
 const translations = ref<Record<string, string>>({})
 const loading = ref(false)
 
-const addedNames = computed(() => {
-  return new Set((hostState.value.interfaceConfigJson?.task ?? []).map(task => task.name))
+const addedCounts = computed(() => {
+  const counts = new Map<string, number>()
+  for (const task of hostState.value.interfaceConfigJson?.task ?? []) {
+    counts.set(task.name, (counts.get(task.name) ?? 0) + 1)
+  }
+  return counts
 })
 
 function translationKey(task: Task, field: 'label' | 'description') {
@@ -178,7 +182,7 @@ function close() {
 
 function addAll() {
   const pending = allTasks.value
-    .filter(task => !addedNames.value.has(task.name))
+    .filter(task => !addedCounts.value.get(task.name))
     .map(task => task.name)
   if (pending.length === 0) {
     return
@@ -275,15 +279,9 @@ async function addSelected() {
       <div class="add-task-list" :class="{ 'is-loading': loading }">
         <template v-for="group in groups" :key="group.id || 'ungrouped'">
           <div class="add-task-group">{{ group.title }}</div>
-          <div
-            v-for="task in group.tasks"
-            :key="task.name"
-            class="add-task-row"
-            :class="{ 'is-added': addedNames.has(task.name) }"
-          >
+          <div v-for="task in group.tasks" :key="task.name" class="add-task-row">
             <n-checkbox
               :checked="selected.includes(task.name)"
-              :disabled="addedNames.has(task.name)"
               @update:checked="checked => toggleTask(task.name, checked)"
             />
             <div class="add-task-info">
@@ -297,8 +295,8 @@ async function addSelected() {
                   {{ task.name }}
                 </span>
                 <span class="add-task-entry">{{ task.entry }}</span>
-                <n-tag v-if="addedNames.has(task.name)" size="small" :bordered="false">
-                  {{ t('maa.task.config.already-added') }}
+                <n-tag v-if="addedCounts.get(task.name)" size="small" :bordered="false">
+                  {{ t('maa.task.config.already-added', String(addedCounts.get(task.name))) }}
                 </n-tag>
                 <task-description-popover
                   v-if="task.description"
@@ -368,10 +366,6 @@ async function addSelected() {
 
 .add-task-row:last-child {
   border-bottom: none;
-}
-
-.add-task-row.is-added {
-  opacity: 0.6;
 }
 
 .add-task-info {

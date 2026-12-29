@@ -152,6 +152,7 @@ label 展示遵循 PI 协议：`label` 是显示名，**未设置时回退 `name
 
 - `loadInterface()` 末尾调用 `loadTaskConfigs()` 枚举 `config/mse-*.json`；非 `mse-*` 文件（含 `maa_pi_config.json`）、临时文件与无法解析的坏文件都跳过，坏文件记日志并在任务配置面板顶部提示、不阻塞其余配置。没有任何配置时创建一个空「默认配置」，**不从旧 `maa_pi_config.json.task` 迁移**
 - 加载时补齐并跨配置去重任务的 `__key`，按 `order` 升序排列；缺失或重复的 `order` 规范化后回写
+- 任务身份只由 `__key` 决定：允许同一配置内出现多条同名任务，各自保存独立的选项列表；添加、排序、编辑、删除和单次运行都按 `__key` 定位，`name` 仅用于查找 interface 中的任务声明
 - 激活配置 id 存 `StateService.state.activeTaskConfigByInterface`（workspaceState，按 `interfaceRelative` 键）；缺失或失效时优先选择与 `maa_pi_config.json.task` 内容一致的配置，否则回落 `order` 最小者
 - 任何任务变更统一走 `commitTaskConfigs()`：写激活配置的 `mse-<id>.json`（先写 `.tmp` 再 `rename`，原子替换）→ `interfaceConfigJson.task = active.task` → `reduceConfig()` 写 `maa_pi_config.json` → 触发 `interfaceConfigChanged`。控制面板与任务配置面板都订阅该事件，从同一份快照读取任务，不存在第二个数据源
 - 配置级 CRUD / 排序只改对应的 `mse-*.json`；切换激活配置会更新 workspaceState 并重写 `task` 镜像；删除激活配置时回落到相邻配置（优先后一个）。最后一个配置与正在运行/被启动占用的配置拒绝删除

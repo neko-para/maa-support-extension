@@ -403,7 +403,8 @@ export async function getScreencap(id?: string) {
   if (!controller) {
     return null
   }
-  const image = await controller.post_screencap().wait().get()
+  const job = await controller.post_screencap().wait()
+  const image = job.succeeded ? job.get() : null
   if (image) {
     return Buffer.from(image).toString('base64')
   } else {

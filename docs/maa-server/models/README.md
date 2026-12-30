@@ -79,6 +79,7 @@ MacOS 控制器（需 MaaFramework ≥ 5.10.0，仅 macOS）：
 ### 6. 截图
 
 - 通过控制器获取当前屏幕截图
+- 本次截图失败时返回 `null`，避免误用控制器缓存的上一帧
 - 可指定运行中的 Tasker 实例，或在空闲时使用缓存 controller
 
 ### 7. Agent 进程管理

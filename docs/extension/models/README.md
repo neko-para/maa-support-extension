@@ -67,7 +67,7 @@ MaaFramework 的 pipeline 开发者。用户通过 VSCode 编辑 JSON/JSONC 格�
 实时任务执行状态监控：
 
 - 显示当前执行的任务节点
-- 暂停/继续/停止控制
+- 暂停、继续和停止。面板和调试工具栏的停止按钮都会取消当前任务，并停止提交本批次的剩余任务。普通任务失败时仍继续执行下一项。
 - 任务断点管理
 - 外部分析器集成（iframe JSON-RPC）— 对接 [MaaLogAnalyzer](https://github.com/MaaXYZ/MaaLogAnalyzer)
 - 识别结果详情查看

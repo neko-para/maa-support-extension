@@ -8,6 +8,7 @@ const read = (rel: string) => fs.readFile(new URL(rel, import.meta.url), 'utf8')
 const agentSource = await read('../src/service/agent.ts')
 const serverSource = await read('../src/service/server.ts')
 const launchSource = await read('../src/service/launch.ts')
+const launchPanelSource = await read('../src/service/webview/launch.ts')
 const cropSource = await read('../src/service/webview/crop.ts')
 const rpcSource = await read('../src/service/utils/rpc.ts')
 const maaServerMaaSource = await read('../../maa-server/src/maa.ts')
@@ -80,6 +81,24 @@ test('调试停止覆盖面板初始化，停止后不再提交同一批次的�
   assert.match(
     launchSource.slice(init),
     /for \(const task of [^\n]+\) \{\s*if \(panel\.stopped\) \{\s*break\s*\}\s*session\.pushMessage/
+  )
+})
+
+test('主动停止的会话只在 postStop 返回后结束', () => {
+  const stopAt = launchPanelSource.indexOf('async stop() {')
+  const finishAt = launchPanelSource.indexOf('finish() {', stopAt)
+  const finishEnd = launchPanelSource.indexOf('async pushNotify(', finishAt)
+  assert.ok(stopAt >= 0 && finishAt > stopAt && finishEnd > finishAt)
+  const stopBody = launchPanelSource.slice(stopAt, finishAt)
+  const finishBody = launchPanelSource.slice(finishAt, finishEnd)
+
+  // 重复停止和批次收尾都不能抢先结束会话，否则 webview 会丢弃当前任务的结束事件
+  assert.match(stopBody, /if \(this\.stopped\) \{\s*return\s*\}/)
+  assert.match(finishBody, /if \(this\.stopped\) \{\s*return\s*\}/)
+  assert.equal((stopBody.match(/pushRealtimeEnd\(/g) ?? []).length, 1)
+  assert.match(
+    stopBody,
+    /await this\.ipc\.postStop\([\s\S]*finally \{\s*this\.pushRealtimeEnd\('stopped'\)/
   )
 })
 

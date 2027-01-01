@@ -179,7 +179,6 @@ export class WebviewLaunchPanel extends WebviewPanelProvider<LaunchHostToWeb, La
 
   async stop() {
     if (this.stopped) {
-      this.pushRealtimeEnd('stopped')
       return
     }
     this.stopped = true
@@ -195,8 +194,8 @@ export class WebviewLaunchPanel extends WebviewPanelProvider<LaunchHostToWeb, La
   }
 
   finish() {
+    // 主动停止时由 stop() 在 postStop 返回后结束会话，提前结束会丢掉当前任务的结束事件
     if (this.stopped) {
-      this.pushRealtimeEnd('finished')
       return
     }
     this.stopped = true

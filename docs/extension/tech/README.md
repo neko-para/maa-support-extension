@@ -183,6 +183,14 @@ agent 在连接期间退出时，setup 不必等满 `agentTimeout`：`startDebug
 - `agentStopped` 只在已有连接时发送：`kill()` 重建窗口内 `stopAll` 的 terminate 事件仍会异步到达，此时并发 `ensureServer()` 会让 `ensureConnection` 杀掉重试刚启动的进程；且新建的 server 不持有旧 agent 的 watcher，通知无意义
 - `postStop`、`destroyInstance`、`agentStopped` 的失败只记录警告，不再向对端抛协议错误
 
+### 实时会话结束
+
+`WebviewLaunchPanel` 每个会话只发送一次 `realtimeEnd`，webview 收到后不再向分析器转发任务事件：
+
+- 主动停止：`stop()` 等 `postStop` 返回（或失败）后发送 `stopped`。重复停止和批次收尾的 `finish()` 都不发送，避免丢掉当前任务的结束事件
+- 批次正常跑完：`finish()` 发送 `finished`，包含其中有任务普通失败的情况
+- 关闭面板：`dispose()` 立即发送 `disposed`
+
 ### 项目启动时连接
 
 VS Code 设置 `maa.controller.connectOnStartup` 开启后，插件在当前 interface 配置加载完成时尝试连接配置中的控制器；资源切换时也会执行一次。该设置默认关闭，不会改变现有的按需连接行为。

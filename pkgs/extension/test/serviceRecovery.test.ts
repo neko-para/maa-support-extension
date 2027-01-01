@@ -69,6 +69,20 @@ test('setupInstance 失败后重建 maa-server 并重试一次', () => {
   assert.match(launchSource, /serverService\.kill\(\)/)
 })
 
+test('调试停止覆盖面板初始化，停止后不再提交同一批次的任务', () => {
+  const panelStart = launchSource.indexOf('const panel = new WebviewLaunchPanel(')
+  const init = launchSource.indexOf('await panel.init()', panelStart)
+  assert.ok(panelStart >= 0 && init > panelStart)
+  assert.match(
+    launchSource.slice(panelStart, init),
+    /session\.handleTerminate = async \(\) => \{\s*await panel\.stop\(\)/
+  )
+  assert.match(
+    launchSource.slice(init),
+    /for \(const task of [^\n]+\) \{\s*if \(panel\.stopped\) \{\s*break\s*\}\s*session\.pushMessage/
+  )
+})
+
 test('RpcManager.kill 同步清空连接，重建后可立即重连', () => {
   assert.match(rpcSource, /this\.conn = undefined/)
 })

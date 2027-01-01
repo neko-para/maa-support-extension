@@ -424,6 +424,9 @@ export class LaunchService extends BaseService {
     )
     panel.taskConfigId = interfaceService.activeTaskConfigId
     serverService.instMap[errorOrHandle] = panel
+    session.handleTerminate = async () => {
+      await panel.stop()
+    }
     await panel.init()
 
     session.handlePause = async () => {
@@ -434,11 +437,11 @@ export class LaunchService extends BaseService {
       panel.cont()
     }
 
-    session.handleTerminate = async () => {
-      await panel.stop()
-    }
-
+    // postStop 只能取消已提交的任务，停止后不能再提交下一项。
     for (const task of (tasks ?? runtime.task).tasks) {
+      if (panel.stopped) {
+        break
+      }
       session.pushMessage(t('maa.debug.task-started', task.name, task.entry))
       const succeeded =
         (await ipc.postTask(
